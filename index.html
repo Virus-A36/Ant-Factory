@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ant | Factory Flight + Tech Lab</title>
+<style>
+
+:root{box-sizing:border-box;--fg:#fff;--card:#0b1119cc;--acc:#ff3b47;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#0b1119;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+#a_stage{position:fixed;inset:0;overflow:hidden;background:#0b1119}
+canvas{display:block;position:absolute;inset:0}
+#a_stage header{position:fixed;top:calc(38px + env(safe-area-inset-top,0px));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:3;font-weight:800;letter-spacing:.08em;font-size:14px;text-shadow:0 1px 6px #000a}
+#a_stage header b{color:var(--acc)}
+#a_mood{font:inherit;font-size:12px;font-weight:800;color:#fff;background:#0008;border:1px solid #fff5;border-radius:99px;padding:6px 12px;cursor:pointer}
+#a_hud{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:16px;z-index:3;font:700 12px/1.5 ui-monospace,Menlo,monospace;text-shadow:0 1px 4px #000c;letter-spacing:.05em}
+#a_hud i{color:#ff3b47;font-style:normal;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+#a_card{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 24px));box-sizing:border-box;background:var(--card);backdrop-filter:blur(10px);border:1px solid #fff2;border-radius:16px;padding:14px 18px;z-index:3;transition:opacity .25s,transform .25s}
+#a_card.sw{opacity:0;transform:translate(-50%,10px)}
+@media(min-width:820px){#a_card{left:4vw;bottom:auto;top:50%;transform:translateY(-50%);width:350px;padding:22px}#a_card.sw{transform:translate(-10px,-50%)}}
+#a_tag{color:var(--acc);font-size:12px;font-weight:800;letter-spacing:.1em}
+#a_tt{margin:6px 0;font-size:clamp(22px,5.5vw,32px);line-height:1.1}
+#a_bd{margin:0 0 10px;font-size:clamp(14px,3.5vw,16px);line-height:1.5;opacity:.88}
+#a_st{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#a_st span{background:#fff2;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700}
+.b{font:inherit;font-weight:800;font-size:14px;border:2px solid var(--acc);border-radius:8px;padding:9px 16px;background:var(--acc);color:#fff;cursor:pointer}
+.b.o{background:transparent;color:#fff;border-color:#fff8;margin-left:6px}
+#a_dots{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:3}
+#a_dots i{width:9px;height:9px;border-radius:9px;background:#fff5}#a_dots i.on{background:var(--acc);transform:scale(1.4)}
+#a_hint{position:fixed;top:calc(118px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:12px;font-weight:800;letter-spacing:.15em;z-index:3;text-shadow:0 1px 6px #000;transition:opacity .4s}
+#a_fb{display:none;position:fixed;inset:0;z-index:9;padding:30px;background:#0b1119}
+
+
+:root{box-sizing:border-box;--acc:#ff3b47;--card:#0b1119d9;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#0a0f16;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+#b_stage{position:fixed;inset:0;overflow:hidden}canvas{display:block;position:absolute;inset:0}
+#b_stage header{position:fixed;top:calc(38px + env(safe-area-inset-top,0px));left:14px;right:14px;z-index:4;display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:.08em;font-size:14px}
+#b_stage header b{color:var(--acc)}
+#b_tabs{display:flex;gap:6px;overflow-x:auto;max-width:62vw;scrollbar-width:none}#b_tabs button{font:inherit;font-size:12px;font-weight:700;color:#fff;background:#0009;border:1px solid #fff3;border-radius:99px;padding:6px 11px;cursor:pointer}
+#b_tabs button.on{background:var(--acc);border-color:var(--acc)}
+#b_labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.lb{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;pointer-events:auto;cursor:pointer;font-size:11px;font-weight:700;white-space:nowrap;will-change:transform}
+.lb i{width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid #fff;display:grid;place-items:center;font-style:normal;font-size:10px;box-shadow:0 0 12px #ff3b47aa}
+.lb span{background:#000a;padding:2px 7px;border-radius:6px}
+.lb.sel i{background:#fff;color:#000}
+@media(max-width:700px){.lb span{display:none}.lb.sel span{display:block;position:absolute;left:24px}}
+#b_card{position:fixed;z-index:4;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 20px));max-height:44vh;overflow:auto;box-sizing:border-box;background:var(--card);backdrop-filter:blur(10px);border:1px solid #fff2;border-radius:16px;padding:14px 16px;transition:opacity .25s}
+#b_card.sw{opacity:0}
+@media(min-width:820px){#b_card{left:3vw;bottom:auto;top:54%;transform:translateY(-50%);width:360px;max-height:78vh}}
+#b_tag{color:var(--acc);font-size:12px;font-weight:800;letter-spacing:.1em}
+#b_tt{margin:5px 0;font-size:clamp(20px,5vw,28px);line-height:1.15}
+#b_bd{margin:0 0 10px;font-size:14px;line-height:1.55;opacity:.88}
+#b_pl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#b_pl button{font:inherit;font-size:12px;font-weight:700;color:#fff;background:#fff1;border:1px solid #fff3;border-radius:8px;padding:4px 9px;cursor:pointer;text-align:left}
+#b_pl button.sel{background:var(--acc);border-color:var(--acc)}
+#b_ds{font-size:13.5px;line-height:1.55;background:#fff1;border-radius:10px;padding:9px 11px;min-height:2.6em}
+#b_hint{position:fixed;top:calc(80px + env(safe-area-inset-top,0px));left:0;right:0;z-index:4;text-align:center;font-size:12px;font-weight:800;letter-spacing:.15em;transition:opacity .4s;text-shadow:0 1px 6px #000}
+#b_fb{display:none;position:fixed;inset:0;z-index:9;padding:30px;background:#0a0f16}
+
+body{margin:0;background:#0a0f16}
+.part{position:fixed;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s,visibility .7s}
+.part.on{opacity:1;visibility:visible;pointer-events:auto}
+#sw{position:fixed;z-index:20;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:4px;background:#000a;border:1px solid #fff3;border-radius:99px;padding:3px}
+#sw button{font:inherit;font-size:12px;font-weight:800;color:#fff;background:transparent;border:0;border-radius:99px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+#sw button.on{background:#ff3b47}
+#b_step{font-size:13.5px;line-height:1.5;background:#ff3b4722;border:1px solid #ff3b4755;border-radius:10px;padding:8px 11px;margin-bottom:8px}#b_ex{font:inherit;font-size:12px;font-weight:800;color:#fff;background:#ff3b47;border:0;border-radius:8px;padding:7px 12px;margin:0 0 8px;cursor:pointer}
+:root{--grad:linear-gradient(135deg,#ff3b47,#ff8a3d);--glass:rgba(10,15,22,.66);--line:rgba(255,255,255,.14);--ink:#eef3f9;--mut:#9fb0c3}
+html.lock,html.lock body{overflow:hidden}
+body,button,input{font-family:'Space Grotesk','Noto Sans Bengali',system-ui,-apple-system,"Segoe UI",sans-serif}
+:focus-visible{outline:2px solid #ff8a3d;outline-offset:2px}
+#a_stage>header,#b_stage>header,#sw{display:none!important}
+#top{position:fixed;z-index:30;top:0;left:0;right:0;height:calc(58px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,rgba(7,11,16,.9),rgba(7,11,16,0))}
+.logo{font-weight:700;letter-spacing:.2em;font-size:16px;line-height:1.05;color:#fff;text-decoration:none}
+.logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:8.5px;letter-spacing:.32em;color:var(--mut);font-weight:500;margin-top:3px}
+@media(max-width:560px){.logo small{display:none}}
+#seg{position:relative;display:flex;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:99px;padding:3px;backdrop-filter:blur(12px)}
+#seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:var(--grad);transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 4px 16px rgba(255,59,71,.45)}
+#seg.b i{transform:translateX(100%)}
+#seg button{position:relative;z-index:1;font-size:12px;font-weight:700;color:#fff;background:transparent;border:0;border-radius:99px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+#slot{min-width:84px;display:flex;justify-content:flex-end;transition:opacity .3s}
+#slot.off{opacity:0;pointer-events:none}
+#a_mood{font-size:12px!important;font-weight:700;background:rgba(255,255,255,.08)!important;border:1px solid var(--line)!important;backdrop-filter:blur(12px);padding:7px 12px!important}
+#sub{position:fixed;z-index:29;left:0;right:0;top:calc(54px + env(safe-area-inset-top,0px));padding:0 12px;opacity:0;transform:translateY(-8px);pointer-events:none;transition:.35s}
+#sub.show{opacity:1;transform:none;pointer-events:auto}
+#sub #b_tabs{max-width:none!important;overflow-x:auto;scrollbar-width:none;padding:4px 2px;gap:6px;justify-content:flex-start}
+#sub #b_tabs button{flex:none;font-size:12px!important;font-weight:700;color:var(--mut)!important;background:rgba(10,15,22,.6)!important;border:1px solid var(--line)!important;backdrop-filter:blur(10px);border-radius:99px;padding:6px 12px!important;transition:.25s}
+#sub #b_tabs button.on{color:#fff!important;background:var(--grad)!important;border-color:transparent!important;box-shadow:0 4px 14px rgba(255,59,71,.4)}
+@media(min-width:700px){#sub{display:flex;justify-content:center}}
+#gp{position:fixed;z-index:31;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}
+#gp i{display:block;height:100%;width:0;background:var(--grad)}
+#gp u{position:absolute;top:-3px;bottom:0;width:2px;background:#fff6}
+#a_card,#b_card{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),var(--glass)!important;backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border:1px solid var(--line)!important;border-radius:22px!important;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);color:var(--ink)}
+#a_tag,#b_tag{display:inline-block;padding:4px 11px;border-radius:99px;background:rgba(255,59,71,.14);color:#ff8a92!important;border:1px solid rgba(255,59,71,.35);font-size:10.5px!important;letter-spacing:.16em!important}
+#a_tt,#b_tt{font-size:clamp(24px,6vw,36px)!important;line-height:1.12!important;margin:10px 0 8px!important;background:linear-gradient(90deg,#fff 30%,#ffb7bc);-webkit-background-clip:text;background-clip:text;color:transparent}
+#a_bd,#b_bd{color:var(--mut)!important;opacity:1!important;font-size:14px!important;line-height:1.65!important}
+#a_st span{background:rgba(255,255,255,.08)!important;border:1px solid var(--line);border-radius:99px!important;padding:4px 11px!important;font-size:11.5px!important}
+.b{background:var(--grad)!important;border:0!important;border-radius:12px!important;padding:11px 18px!important;box-shadow:0 8px 24px rgba(255,59,71,.35);transition:transform .2s,box-shadow .2s}
+.b:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,59,71,.5)}
+.b.o{background:rgba(255,255,255,.07)!important;border:1px solid var(--line)!important;box-shadow:none}
+#b_pl{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
+#b_pl button{border-radius:10px!important;padding:7px 10px!important;background:rgba(255,255,255,.06)!important;border:1px solid var(--line)!important;color:var(--ink)!important;transition:.2s;font-size:11.5px!important}
+#b_pl button:hover{background:rgba(255,255,255,.14)!important}
+#b_pl button.sel{background:var(--grad)!important;border-color:transparent!important}
+#b_sb{height:4px;border-radius:9px;background:rgba(255,255,255,.1);margin:4px 0 8px;overflow:hidden}
+#b_sb i{display:block;height:100%;width:0;background:var(--grad);transition:width .25s}
+#b_step{background:rgba(255,59,71,.1)!important;border:1px solid rgba(255,59,71,.3)!important;border-radius:12px!important}
+#b_ds{background:rgba(255,255,255,.06)!important;border:1px solid var(--line);border-radius:12px!important;color:var(--ink)}
+#b_ex{background:rgba(255,255,255,.08)!important;border:1px solid var(--line)!important;border-radius:10px!important;transition:.2s}
+#b_ex:hover{background:var(--grad)!important}
+.lb i{background:var(--grad)!important;border:2px solid #fff!important;box-shadow:0 0 0 4px rgba(255,59,71,.25),0 6px 16px rgba(0,0,0,.5)!important}
+.lb span{background:rgba(10,15,22,.78)!important;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:99px!important;padding:3px 10px!important}
+#a_hud{top:calc(66px + env(safe-area-inset-top,0px))!important;background:rgba(10,15,22,.55);border:1px solid var(--line);border-radius:10px;padding:6px 10px;backdrop-filter:blur(10px)}
+#a_hint,#b_hint{top:auto!important;bottom:calc(86px + env(safe-area-inset-bottom,0px));font-size:11px!important;color:#fff!important;text-shadow:none!important}
+#a_hint:after,#b_hint:after{content:"";display:block;width:22px;height:34px;border:2px solid #fff9;border-radius:14px;margin:8px auto 0;background:radial-gradient(circle,#fff 3px,transparent 4px) 50% 8px/100% 8px no-repeat;animation:ms 1.6s infinite}
+@keyframes ms{50%{background-position:50% 18px}}
+.grab{display:none;width:46px;height:5px;border-radius:9px;background:rgba(255,255,255,.3);margin:0 auto 10px;cursor:pointer}
+@media(max-width:819px){#a_card,#b_card{left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;transform:none!important;border-radius:24px 24px 0 0!important;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))!important;max-height:52vh!important;transition:max-height .35s,opacity .25s!important}.grab{display:block}
+#a_card.min,#b_card.min{max-height:128px!important;overflow:hidden!important}
+#a_card.min>*:not(.grab):not(#a_tag):not(#a_tt),#b_card.min>*:not(.grab):not(#b_tag):not(#b_tt):not(#b_sb):not(#b_step){display:none!important}
+#a_gp{display:none}}
+@media(min-width:820px){#a_card,#b_card{padding:24px 24px 22px!important}}
+#ov{position:fixed;z-index:25;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0}
+#ov small{display:block;font-size:12px;letter-spacing:.4em;color:#ff8a92;font-weight:700}
+#ov b{display:block;font-size:clamp(30px,8vw,76px);line-height:1.05;margin-top:10px;background:linear-gradient(90deg,#fff,#ffb7bc);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 10px 60px rgba(255,59,71,.35)}
+#ov.go{animation:ovg 2s ease both}
+@keyframes ovg{0%{opacity:0;transform:scale(.94)}20%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+#intro{position:fixed;z-index:100;inset:0;background:#05080c;display:grid;place-items:center;text-align:center;transition:opacity .9s,visibility .9s;overflow:hidden}
+#intro.out{opacity:0;visibility:hidden}
+#intro .ig{position:absolute;inset:-50%;background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/48px 48px;transform:perspective(500px) rotateX(62deg) translateY(0);animation:gm 6s linear infinite;mask-image:radial-gradient(circle at 50% 55%,#000 10%,transparent 62%);-webkit-mask-image:radial-gradient(circle at 50% 55%,#000 10%,transparent 62%)}
+@keyframes gm{to{background-position:0 48px,48px 0}}
+#intro .ic{position:relative;padding:20px}
+#intro .ib{font-size:clamp(54px,16vw,130px);font-weight:700;letter-spacing:.14em;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;animation:ri 1.4s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 10px 50px rgba(255,59,71,.45))}
+@keyframes ri{from{opacity:0;letter-spacing:.6em;filter:blur(14px)}}
+#intro p{color:var(--mut);letter-spacing:.34em;font-size:12px;margin:10px 0 28px;animation:ri 1.6s .2s both}
+.ld{width:min(260px,70vw);height:3px;border-radius:9px;background:rgba(255,255,255,.12);margin:0 auto 22px;overflow:hidden}
+.ld i{display:block;height:100%;width:0;background:var(--grad);transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+#enter{font:inherit;font-weight:700;font-size:15px;color:#fff;background:var(--grad);border:0;border-radius:99px;padding:14px 30px;cursor:pointer;box-shadow:0 12px 40px rgba(255,59,71,.45);transition:transform .2s,opacity .3s}
+#enter:disabled{opacity:.45;cursor:wait;box-shadow:none}
+#enter:not(:disabled):hover{transform:translateY(-2px) scale(1.03)}
+#skip{display:block;margin-top:18px;color:var(--mut);font-size:13px;cursor:pointer;background:none;border:0;font-family:inherit}
+#skip:hover{color:#fff}
+#cur{position:fixed;z-index:200;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid rgba(255,255,255,.55);border-radius:50%;pointer-events:none;transition:width .2s,height .2s,margin .2s,background .2s,border-color .2s;display:none}
+#cur.h{width:56px;height:56px;margin:-28px 0 0 -28px;background:rgba(255,59,71,.18);border-color:#ff8a92}
+@media(pointer:fine){#cur{display:block}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+:root{--logo:url(data:image/png;base64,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)}
+.lg{display:inline-block;width:22px;height:30px;background:var(--grad);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+.logo{display:flex!important;align-items:center;gap:9px}.logo b{letter-spacing:.22em}
+.lgbig{width:84px;height:116px;margin:0 auto 12px;background:var(--grad);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;animation:ri 1.2s both;filter:drop-shadow(0 8px 30px rgba(255,59,71,.5))}
+#rt{display:flex;gap:8px;align-items:center}
+#lang{font:inherit;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer;backdrop-filter:blur(12px)}
+#lang:hover{background:var(--grad)}
+#slot{min-width:0!important}
+#b_ex,#b_bm{font:inherit;font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.08)!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:7px 12px;margin:0 6px 8px 0;cursor:pointer;transition:.2s}
+#b_ex:hover,#b_bm:hover{background:var(--grad)!important}
+@media(max-width:819px){
+#b_pl{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px;padding-bottom:4px}
+#b_pl button{flex:none;white-space:nowrap}
+#b_card{max-height:58vh!important;overflow:auto!important}
+#b_card.min{max-height:230px!important;overflow:hidden!important}
+#b_card.min>#b_bd,#b_card.min>#b_ds,#b_card.min>#b_ex,#b_card.min>#b_bm{display:none!important}
+#b_card.min>*:not(.grab){display:revert!important}
+#b_card.min>#b_bd,#b_card.min>#b_ds,#b_card.min>#b_ex,#b_card.min>#b_bm{display:none!important}
+}
+</style></head><body>
+<div id="sc" style="height:4300vh"></div>
+<div id="sw"><button id="sw1">🏭 Factory flight</button><button id="sw2">🛠 Tech lab</button></div>
+<div id="top"><a class="logo" href="#" aria-label="Ant home"><span class="lg"></span><span><b>ANT</b><small>DRONE · ROBOTICS · R&amp;D</small></span></a><div id="seg" role="tablist"><i></i><button id="sg1" role="tab" data-bn="🏭 ফ্যাক্টরি" data-en="🏭 Factory">🏭 ফ্যাক্টরি</button><button id="sg2" role="tab" data-bn="🛠 টেক ল্যাব" data-en="🛠 Tech Lab">🛠 টেক ল্যাব</button></div><div id="rt"><button id="lang" aria-label="Language">EN</button><div id="slot"></div></div></div>
+<div id="sub"></div><div id="gp"><i id="gpi"></i><u id="gpu"></u></div><div id="ov" aria-hidden="true"><div><small></small><b></b></div></div><div id="cur"></div>
+<div id="intro"><div class="ig"></div><div class="ic"><div class="lgbig"></div><div class="ib">ANT</div><p>DRONE · ROBOTICS · R&amp;D</p><div class="ld"><i id="ldb"></i></div><button id="enter" disabled>লোড হচ্ছে…</button><button id="skip" data-bn="সরাসরি টেক ল্যাবে যান →" data-en="Jump to the Tech Lab →">সরাসরি টেক ল্যাবে যান →</button></div></div><div class="part on" id="pa">
+
+<div id="a_stage">
+<header><span><b>AN</b>T</span><button id="a_mood">DUSK ◐</button></header>
+<div id="a_hud"><i>●</i> REC &nbsp;<span id="a_alt"></span><br><span id="a_tc"></span></div>
+<div id="a_hint" data-bn="স্ক্রল করুন, ড্রোন উড়তে শুরু করবে ↓" data-en="SCROLL TO START THE DRONE FLIGHT ↓">স্ক্রল করুন, ড্রোন উড়তে শুরু করবে ↓</div>
+<div id="a_dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="a_card"><span id="a_tag"></span><h2 id="a_tt"></h2><p id="a_bd"></p><div id="a_st"></div><button class="b" id="a_b1" data-bn="পরের ধাপ →" data-en="Next stop →">পরের ধাপ →</button><button class="b o" id="a_b2" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</button></div>
+<div id="a_fb">This page needs WebGL (3D graphics) to run. Please open it in a recent browser.</div>
+</div>
+</div>
+<div class="part" id="pb">
+
+<div id="b_stage"><div id="b_labels"></div>
+<header><span><b>AN</b>T LAB</span><div id="b_tabs"></div></header>
+<div id="b_hint" data-bn="স্ক্রল করুন: আগে ঠিকঠাক, তারপর খুলে দেখব ↓" data-en="Scroll: intact first, then we open it up ↓">স্ক্রল করুন: আগে ঠিকঠাক, তারপর খুলে দেখব ↓</div>
+<div id="b_card"><span id="b_tag"></span><h2 id="b_tt"></h2><p id="b_bd"></p><div id="b_sb"><i id="b_sbar"></i></div><div id="b_step"></div><div id="b_pl"></div><button id="b_ex"></button><button id="b_bm"></button><div id="b_ds">একটা অংশ চাপ দিন, এর কাজ জানতে পারবেন।</div></div>
+<div id="b_fb">এই পেজ চালাতে WebGL (3D) দরকার। নতুন ব্রাউজারে খুলুন।</div></div>
+</div>
+<script>
+const SPLIT=.349;
+function P(){const m=document.documentElement.scrollHeight-innerHeight;return m>0?Math.min(1,Math.max(0,scrollY/m)):0}
+window.__ACT='a';window.__LANG=(function(){try{return localStorage.getItem('ant_lang')||'bn'}catch(e){return 'bn'}})();
+window.__LP=k=>{const p=P();return k==='a'?Math.min(1,p/SPLIT):Math.max(0,(p-SPLIT)/(1-SPLIT))};
+window.__GO=(k,t)=>{const m=document.documentElement.scrollHeight-innerHeight,g=k==='a'?t*SPLIT:SPLIT+t*(1-SPLIT);scrollTo({top:m*g,behavior:'smooth'})};
+function upd(){const a=P()<SPLIT;if(window.__ux)window.__ux(a);window.__ACT=a?'a':'b';pa.classList.toggle('on',a);pb.classList.toggle('on',!a);sw1.classList.toggle('on',a);sw2.classList.toggle('on',!a)}
+addEventListener('scroll',upd);upd();
+sw1.onclick=()=>window.__GO('a',0);sw2.onclick=()=>window.__GO('b',.001);
+</script>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+document.documentElement.classList.add('lock');window.scrollTo(0,0);
+window.__ready=false;
+function applyLang(){const L=window.__LANG;document.documentElement.lang=L;document.querySelectorAll('[data-bn]').forEach(e=>{e.textContent=L==='bn'?e.dataset.bn:e.dataset.en});$('lang').textContent=L==='bn'?'EN':'বাং';window.dispatchEvent(new Event('langchange'))}
+$('lang').onclick=()=>{window.__LANG=window.__LANG==='bn'?'en':'bn';try{localStorage.setItem('ant_lang',window.__LANG)}catch(e){}applyLang()};
+const ld=$('ldb'),en=$('enter');en.dataset.bn='লোড হচ্ছে…';en.dataset.en='Loading…';applyLang();requestAnimationFrame(()=>ld.style.width='100%');
+const t0=performance.now();let loaded=document.readyState==='complete';
+function ok(){en.disabled=false;en.dataset.bn='ভেতরে ঢুকুন →';en.dataset.en='Enter →';en.textContent=window.__LANG==='bn'?en.dataset.bn:en.dataset.en}
+addEventListener('load',()=>{loaded=true;setTimeout(ok,Math.max(0,1500-(performance.now()-t0)))});
+if(loaded)setTimeout(ok,1500);
+function start(){document.documentElement.classList.remove('lock');$('intro').classList.add('out');window.__ready=true}
+en.onclick=start;$('skip').onclick=()=>{start();setTimeout(()=>window.__GO('b',.001),300)};
+$('slot').appendChild($('a_mood'));$('sub').appendChild($('b_tabs'));if(innerWidth<820)$('b_card').classList.add('min');[$('a_card'),$('b_card')].forEach(c=>c.addEventListener('wheel',e=>{const can=c.scrollHeight>c.clientHeight+2,top=c.scrollTop<=0,bot=c.scrollTop+c.clientHeight>=c.scrollHeight-2;if(!can||(e.deltaY<0&&top)||(e.deltaY>0&&bot)){e.preventDefault();scrollBy(0,e.deltaY)}},{passive:false}));
+[$('a_card'),$('b_card')].forEach(c=>{const g=document.createElement('div');g.className='grab';g.setAttribute('role','button');g.setAttribute('aria-label','প্যানেল ছোট-বড় করুন');g.onclick=()=>c.classList.toggle('min');c.insertBefore(g,c.firstChild)});
+$('sg1').onclick=()=>window.__GO('a',0);$('sg2').onclick=()=>window.__GO('b',.001);
+$('gpu').style.left=(SPLIT*100)+'%';
+window.__ux=a=>{$('seg').classList.toggle('b',!a);$('sub').classList.toggle('show',!a);$('slot').classList.toggle('off',!a);$('gpi').style.width=(P()*100)+'%'};
+addEventListener('scroll',()=>window.__ux(P()<SPLIT),{passive:true});
+let ot;window.__CH=(tag,title)=>{if(!window.__ready)return;const o=$('ov');o.querySelector('small').textContent=tag;o.querySelector('b').textContent=title;o.classList.remove('go');void o.offsetWidth;o.classList.add('go')};
+const cur=$('cur');let cx=0,cy=0,tx=0,ty=0;
+addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;cur.classList.toggle('h',!!e.target.closest('button,.lb,a'))});
+(function f(){cx+=(tx-cx)*.2;cy+=(ty-cy)*.2;cur.style.transform='translate('+cx+'px,'+cy+'px)';requestAnimationFrame(f)})();
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>(function(){
+const T=THREE,$=id=>document.getElementById(id);
+let R;try{R=new T.WebGLRenderer({antialias:true})}catch(e){$('a_fb').style.display='block';throw e}
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+$('a_stage').insertBefore(R.domElement,$('a_stage').firstChild);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,innerWidth/innerHeight,.5,4000);
+scene.fog=new T.Fog('#f0c9a4',300,1700);
+const skyM=new T.MeshBasicMaterial({side:T.BackSide,fog:false});scene.add(new T.Mesh(new T.SphereGeometry(3000,24,16),skyM));
+function skyTex(s){const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);s.forEach(a=>gr.addColorStop(a[0],a[1]));g.fillStyle=gr;g.fillRect(0,0,4,256);return new T.CanvasTexture(c)}
+const hemi=new T.HemisphereLight(0xffffff,0x556644,1),sun=new T.DirectionalLight(0xffffff,1);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-350,right:350,top:350,bottom:-350,near:10,far:1000});sun.shadow.bias=-.0006;scene.add(hemi,sun);
+const MOODS=[
+{n:'DAY ☀',sky:[[0,'#3f86d6'],[.5,'#a7d4f2'],[.52,'#e3f3fb'],[1,'#e3f3fb']],fog:'#d3e8f4',sc:'#fff4e0',si:1.9,sp:[200,260,120],h:1,lamp:0},
+{n:'DUSK ◐',sky:[[0,'#1b2f63'],[.35,'#7a6aa8'],[.48,'#f3a86a'],[.52,'#ffd9b0'],[1,'#ffd9b0']],fog:'#f0c9a4',sc:'#ffb877',si:1.7,sp:[260,90,160],h:.55,lamp:.8},
+{n:'NIGHT ☾',sky:[[0,'#02040c'],[.4,'#0a1430'],[.5,'#1b2b55'],[1,'#1b2b55']],fog:'#0d1730',sc:'#8ea8ff',si:.4,sp:[-200,200,100],h:.25,lamp:2.4}];
+let mi=1;const lampM=new T.MeshStandardMaterial({color:'#ffe9b0',emissive:'#ffcf70',emissiveIntensity:1});
+function setMood(i){const m=MOODS[i];skyM.map=skyTex(m.sky);skyM.needsUpdate=true;scene.fog.color.set(m.fog);sun.color.set(m.sc);sun.intensity=m.si;sun.position.set(...m.sp);hemi.intensity=m.h;lampM.emissiveIntensity=m.lamp;$('a_mood').textContent=m.n}
+$('a_mood').onclick=()=>{mi=(mi+1)%3;setMood(mi)};setMood(mi);
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.1},o||{}));
+const mk=(g,m,x,y,z,p,sh)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);if(sh!==false){o.castShadow=true;o.receiveShadow=true}(p||scene).add(o);return o};
+const bx=(w,h,d,m,x,y,z,p)=>mk(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+const wallW=M('#e9edf2'),wallD=M('#8b96a4'),red=M('#d3202b'),floorM=M('#c9ced6',{roughness:.35}),dark=M('#39424e'),whiteM=M('#f4f6f9'),orange=M('#f2a03a'),
+glow=M('#7fe8ff',{emissive:'#7fe8ff',emissiveIntensity:1.6}),lightM=M('#fff6dd',{emissive:'#fff2cc',emissiveIntensity:1.8}),glass=M('#9fd8f0',{transparent:true,opacity:.25,roughness:.1,metalness:.3,depthWrite:false}),
+rotM=M('#ff3b47',{transparent:true,opacity:.45}),wire=new T.MeshBasicMaterial({color:0x7fe8ff,wireframe:true});
+// ground, roads
+const gr=mk(new T.PlaneGeometry(3000,3000),M('#6f9a5c',{roughness:1}),0,0,0);gr.rotation.x=-Math.PI/2;
+const rc=document.createElement('canvas');rc.width=128;rc.height=32;{const g=rc.getContext('2d');g.fillStyle='#3a3f47';g.fillRect(0,0,128,32);g.fillStyle='#fff';g.fillRect(0,15,64,2)}
+const rt=new T.CanvasTexture(rc);rt.wrapS=T.RepeatWrapping;rt.repeat.set(30,1);
+const road=mk(new T.PlaneGeometry(700,16),new T.MeshStandardMaterial({map:rt,roughness:.9}),0,.1,48);road.rotation.x=-Math.PI/2;
+const cr=mk(new T.PlaneGeometry(16,140),M('#3a3f47'),-100,.1,-20);cr.rotation.x=-Math.PI/2;
+bx(230,.4,110,M('#b9bec6'),0,.2,120);
+function sign(txt,w,h,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle='#d3202b';g.fillRect(0,0,c.width,c.height);g.fillStyle='#fff';g.font='bold '+Math.round(c.height*.55)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,c.width/2,c.height/2);const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));p.position.set(x,y,z);scene.add(p)}
+// halls
+function seg(ax,fx,ca,L,gp,gw,gh,H,t,m){const put=(s0,s1,y0,y1)=>{const l=s1-s0,h=y1-y0;if(l<=0||h<=0)return;const c=(s0+s1)/2;ax?bx(l,h,t,m,c,y0+h/2,fx):bx(t,h,l,m,fx,y0+h/2,c)};const a=ca-L/2,b=ca+L/2;if(gp==null)put(a,b,0,H);else{put(a,gp-gw/2,0,H);put(gp+gw/2,b,0,H);put(gp-gw/2,gp+gw/2,gh,H)}}
+function hall(cx,cz,w,d,h,m,dr){const t=1.2,dw=30,dh=17;bx(w,.4,d,floorM,cx,.2,cz);seg(true,cz+d/2,cx,w,dr.f,dw,dh,h,t,m);seg(true,cz-d/2,cx,w,null,0,0,h,t,m);seg(false,cx-w/2,cz,d,dr.w,dw,dh,h,t,m);seg(false,cx+w/2,cz,d,dr.e,dw,dh,h,t,m);
+bx(w+2,1.5,d+2,m,cx,h+.75,cz);bx(w+.6,1.6,.5,red,cx,h-2,cz+d/2+.6);
+for(let i=0;i<5;i++)bx(w*.8,.5,1.2,lightM,cx,h-.6,cz-d/2+(i+.5)*d/5);
+for(let i=-1;i<=1;i++){const l=new T.PointLight(0xfff0d8,.9,130,1);l.position.set(cx+i*w/3,h-6,cz);scene.add(l)}
+for(let i=0;i<4;i++)bx(8+i%2*4,3,6,wallD,cx-w/3+i*w/4.5,h+3,cz+(i%2?8:-8))}
+// drones
+const blM=M('#20262e');
+function multi(n,s,body){const g=new T.Group();mk(new T.BoxGeometry(2.4,1,2.4),body,0,0,0,g);g.rotors=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.PI/n,ax=Math.cos(a)*4,az=Math.sin(a)*4,arm=mk(new T.BoxGeometry(4.2,.3,.4),dark,ax/2,0,az/2,g);arm.rotation.y=-a;mk(new T.CylinderGeometry(2.1,2.1,.06,16),rotM,ax,.45,az,g,false);g.rotors.push(mk(new T.BoxGeometry(3.8,.06,.28),blM,ax,.5,az,g,false));mk(new T.SphereGeometry(.35,8,8),glow,ax,-.2,az,g,false)}mk(new T.SphereGeometry(.7,10,10),dark,0,-.8,1,g);g.scale.setScalar(s);return g}
+function wing(s){const g=new T.Group(),f=mk(new T.CylinderGeometry(.7,.5,6,10),whiteM,0,0,0,g);f.rotation.z=Math.PI/2;mk(new T.ConeGeometry(.7,1.6,10),red,3.8,0,0,g).rotation.z=-Math.PI/2;mk(new T.BoxGeometry(1.6,.15,9),whiteM,.4,0,0,g);mk(new T.BoxGeometry(.9,.12,3.4),whiteM,-2.6,.2,0,g);mk(new T.BoxGeometry(.9,1.4,.12),red,-2.6,.8,0,g);const p=mk(new T.CylinderGeometry(1.5,1.5,.06,14),rotM,-3.3,0,0,g,false);p.rotation.z=Math.PI/2;g.rotors=[];g.scale.setScalar(s);return g}
+const spin=[];
+// Drone factory
+const DF={x:-170,z:-20};
+hall(DF.x,DF.z,120,70,24,wallW,{f:DF.x});sign('DRONE FACTORY',40,5,DF.x,20.5,DF.z+35.7);
+bx(78,1.2,5,dark,-179,1,DF.z);bx(78,.2,.4,glow,-179,1.7,DF.z-2.4);bx(78,.2,.4,glow,-179,1.7,DF.z+2.4);
+const items=[];for(let i=0;i<12;i++){const d=multi(4,1.1,M('#59636f'));d.position.set(-218+i*6.5,2.7,DF.z);scene.add(d);items.push(d);spin.push(d)}
+const bots=[];[-205,-192,-179,-166,-153].forEach((x,k)=>[-1,1].forEach(sd=>{const z=DF.z+sd*7,g=new T.Group();g.position.set(x,.4,z);scene.add(g);mk(new T.CylinderGeometry(2,2.4,1.2,12),dark,0,.6,0,g);const j1=new T.Group();j1.position.y=1.2;g.add(j1);mk(new T.BoxGeometry(1.4,7,1.4),red,0,3.5,0,j1);const j2=new T.Group();j2.position.y=7;j1.add(j2);mk(new T.BoxGeometry(1.2,6,1.2),whiteM,0,3,0,j2);mk(new T.SphereGeometry(.9,10,10),glow,0,6,0,j2,false);bots.push({j1,j2,ph:k+sd,sd})}));
+for(let r=0;r<3;r++)for(let i=0;i<9;i++){bx(3,4,3,[orange,whiteM,red][(i+r)%3],-224+i*9,2.4+r*4.6,-52.5)}
+const models=[multi(4,3.4,M('#59636f')),multi(6,3.2,M('#59636f')),wing(3.2)];
+models.forEach((m,i)=>{const z=-44+i*14;mk(new T.CylinderGeometry(6.5,7,3,24),dark,-125,1.9,z);mk(new T.TorusGeometry(6.4,.25,8,32),glow,-125,3.5,z).rotation.x=Math.PI/2;m.position.set(-125,8,z);scene.add(m);spin.push(m)});
+// Missile factory
+const MF={x:0,z:-30};
+hall(MF.x,MF.z,180,60,34,wallD,{f:40,w:MF.z,e:MF.z});sign('MISSILE FACTORY',60,8,MF.x,26,MF.z+30.7);
+function rocket(len){const g=new T.Group(),b=mk(new T.CylinderGeometry(2.2,2.2,len,20),whiteM,0,0,0,g);b.rotation.z=Math.PI/2;mk(new T.ConeGeometry(2.2,7,20),red,len/2+3.5,0,0,g).rotation.z=-Math.PI/2;const s=mk(new T.CylinderGeometry(2.25,2.25,2,20),red,-len/4,0,0,g);s.rotation.z=Math.PI/2;for(let k=0;k<4;k++){const f=mk(new T.BoxGeometry(5,.3,4),red,-len/2+2,0,0,g);f.rotation.x=k*Math.PI/2}mk(new T.CylinderGeometry(1.6,2,2,16),dark,-len/2-1,0,0,g).rotation.z=Math.PI/2;return g}
+const weld=[];[[-22,4],[-42,3]].forEach(([z,n],r)=>{for(let i=0;i<n+1;i++){const x=-60+i*(r?40:32)-(r?0:0),g=rocket(30);g.position.set(x,5.2,z);scene.add(g);bx(2,3.2,6,dark,x-6,1.9,z);bx(2,3.2,6,dark,x+6,1.9,z);const w=mk(new T.SphereGeometry(.6,8,8),M('#ffb14a',{emissive:'#ff8a1f',emissiveIntensity:2}),x+2,7.8,z,scene,false);weld.push(w)}});
+const bridge=new T.Group();bx(3,2,60,red,0,0,0,bridge);bx(2,7,2,dark,0,-4,-3,bridge);bridge.position.set(0,29,MF.z);scene.add(bridge);
+[[-90,MF.z],[90,MF.z]].forEach(()=>{});
+// yard: containers, gantry, rail, train
+const cc=['#d3202b','#f4f6f9','#8b96a4','#2f6fb3'];for(let i=0;i<14;i++)for(let l=0;l<1+i%3;l++)bx(12,3.4,3.6,M(cc[(i+l)%4]),30+(i%7)*13,1.9+l*3.5,14+Math.floor(i/7)*6);
+const gan=new T.Group();[[-26,-9],[26,-9],[-26,9],[26,9]].forEach(p=>bx(1.6,22,1.6,red,p[0],11,p[1],gan));bx(54,1.8,2,red,0,22.6,-9,gan);bx(54,1.8,2,red,0,22.6,9,gan);gan.position.set(62,0,20);scene.add(gan);
+const trolley=bx(2.4,1.6,20,dark,0,21.6,0,gan);
+bx(700,.4,.5,dark,0,.3,61);bx(700,.4,.5,dark,0,.3,63.4);const train=new T.Group();for(let i=0;i<10;i++)bx(11,3.5,3.2,i%2?whiteM:red,i*12,2.4,62.2,train);scene.add(train);
+const trucks=[];for(let i=0;i<4;i++){const g=new T.Group();bx(3.4,3,3,red,0,1.8,0,g);bx(9,3.6,3,whiteM,-6.4,2,0,g);g.position.set(-300+i*160,0,i%2?44:52);scene.add(g);trucks.push(g)}
+// Lab
+const LB={x:180,z:-20};
+bx(72,.4,52,floorM,LB.x,.2,LB.z);mk(new T.BoxGeometry(72,20,52),glass,LB.x,10.4,LB.z,scene,false);
+const ed=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(72,20,52)),new T.LineBasicMaterial({color:0x39424e}));ed.position.set(LB.x,10.4,LB.z);scene.add(ed);
+bx(74,1.2,54,wallW,LB.x,21.2,LB.z);sign('R&D LAB',36,5,LB.x,25,LB.z+26);bx(1,4,1,dark,LB.x-15,22.8,LB.z+26);bx(1,4,1,dark,LB.x+15,22.8,LB.z+26);
+const lp=new T.PointLight(0x7fe8ff,1.3,110,1);lp.position.set(LB.x,12,LB.z);scene.add(lp);const lp2=new T.PointLight(0xffffff,.8,100,1);lp2.position.set(LB.x,14,LB.z+15);scene.add(lp2);
+for(let i=0;i<4;i++)bx(64,.5,1.2,lightM,LB.x,19.6,LB.z-18+i*12);
+const holo=multi(4,6,wire);holo.position.set(LB.x,9,LB.z);scene.add(holo);const rings=[0,1].map(i=>{const t=mk(new T.TorusGeometry(11+i*3,.2,8,48),glow,LB.x,9,LB.z,scene,false);return t});
+mk(new T.CylinderGeometry(4,4,3,20),dark,LB.x,1.9,LB.z);
+for(let i=0;i<6;i++){bx(10,3,3,dark,LB.x-28+i*11.5,1.9,LB.z-20);bx(9,.3,.3,glow,LB.x-28+i*11.5,3.2,LB.z-18.4)}
+bx(30,2.6,4,whiteM,LB.x+10,1.7,LB.z+14);
+const dome=mk(new T.SphereGeometry(18,32,16,0,Math.PI*2,0,Math.PI/2),M('#eef4ff',{transparent:true,opacity:.4,side:T.DoubleSide,depthWrite:false}),150,.3,38,scene,false);
+mk(new T.CylinderGeometry(18.5,18.5,1.4,32),dark,150,.7,38);const tel=mk(new T.CylinderGeometry(2,3,14,14),dark,150,7,38);tel.rotation.z=.6;mk(new T.SphereGeometry(2.2,10,10),glow,154,13,38);
+const dishes=[[228,20],[228,-40]].map(([x,z])=>{const g=new T.Group();g.position.set(x,0,z);scene.add(g);mk(new T.CylinderGeometry(1,1.6,14,10),dark,0,7,0,g);const d=mk(new T.SphereGeometry(8,24,10,0,Math.PI*2,0,Math.PI/3),whiteM,0,15,0,g);d.rotation.x=-1.9;d.material.side=T.DoubleSide;return g});
+for(let r=0;r<3;r++)for(let i=0;i<8;i++){const p=bx(9,.3,6,M('#1c2c55',{metalness:.6,roughness:.3}),125+i*12,3,-95-r*10);p.rotation.x=-.5}
+const pond=mk(new T.PlaneGeometry(80,56),M('#4fb6d6',{roughness:.12,metalness:.5}),215,.12,52,scene,false);pond.rotation.x=-Math.PI/2;
+const boat=new T.Group();bx(14,2,4.5,red,0,1,0,boat);bx(5,3,3.4,whiteM,-2,3.5,0,boat);boat.position.set(215,0,52);scene.add(boat);
+// lamps, trees
+const lampP=new T.InstancedMesh(new T.CylinderGeometry(.3,.4,12,6),dark,17),lampH=new T.InstancedMesh(new T.SphereGeometry(1,10,8),lampM,17),dm=new T.Object3D();
+for(let i=0;i<17;i++){dm.position.set(-240+i*30,6,38);dm.updateMatrix();lampP.setMatrixAt(i,dm.matrix);dm.position.set(-240+i*30,12.3,38);dm.updateMatrix();lampH.setMatrixAt(i,dm.matrix)}scene.add(lampP,lampH);
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const ex=[[-240,-105,-70,30],[-105,-95,-70,20],[-95,95,-68,5],[110,225,-135,25],[-300,300,34,72],[-120,120,64,180],[110,255,20,84],[125,240,-135,-80]];
+const tr=[];for(let k=0;k<800&&tr.length<420;k++){const x=(rnd()-.5)*900,z=(rnd()-.5)*650;if(ex.some(e=>x>e[0]&&x<e[1]&&z>e[2]&&z<e[3]))continue;tr.push([x,z,.8+rnd()*.9])}
+const tk=new T.InstancedMesh(new T.CylinderGeometry(.5,.7,5,6),M('#7a4b1e'),tr.length),tc=new T.InstancedMesh(new T.ConeGeometry(4,13,8),M('#2f7a3a'),tr.length);tk.castShadow=tc.castShadow=true;
+tr.forEach((t,i)=>{dm.scale.setScalar(t[2]);dm.position.set(t[0],2.5*t[2],t[1]);dm.updateMatrix();tk.setMatrixAt(i,dm.matrix);dm.position.y=(5+6.5)*t[2];dm.updateMatrix();tc.setMatrixAt(i,dm.matrix)});scene.add(tk,tc);dm.scale.setScalar(1);
+// swarm
+const N=240,SS=1.6,sBody=new T.InstancedMesh(new T.BoxGeometry(2.4,1,2.4),dark,N),sArm=new T.InstancedMesh(new T.BoxGeometry(11,.3,.5),dark,N*2),sRot=new T.InstancedMesh(new T.CylinderGeometry(2.1,2.1,.06,10),rotM,N*4),sLed=new T.InstancedMesh(new T.SphereGeometry(.7,6,6),glow,N);
+scene.add(sBody,sArm,sRot,sLed);[sBody,sArm,sRot,sLed].forEach(m=>m.frustumCulled=false);
+const par=new T.Matrix4(),tmp=new T.Matrix4(),qq=new T.Quaternion(),ee=new T.Euler(),v1=new T.Vector3(),v2=new T.Vector3(SS,SS,SS);
+const LA=new T.Matrix4().makeRotationY(Math.PI/4),LB2=new T.Matrix4().makeRotationY(-Math.PI/4),LR=[[1,1],[1,-1],[-1,1],[-1,-1]].map(s=>new T.Matrix4().makeTranslation(s[0]*3.9,.5,s[1]*3.9)),LL=new T.Matrix4().makeTranslation(0,-.9,0);
+const TC=[[0,112,60],[-33,56,60],[33,56,60]];
+function swarm(t,f){for(let i=0;i<N;i++){const a=i*2.39996,r=50+(i%17)*22,w=.04+(i%7)*.012,y=28+(i%11)*10+Math.sin(t*.8+i)*4,ang=a+w*t;
+let x=Math.cos(ang)*r*1.2,z=60+Math.sin(ang)*r*.6,yy=y,yaw=-ang;
+if(f>0){const g=i%3,k=Math.floor(i/3),th=k/80*Math.PI*2+t*.15,c=TC[g],fx=c[0]+Math.cos(th)*30,fy=c[1]+Math.sin(th)*30;x+=(fx-x)*f;yy+=(fy-yy)*f;z+=(c[2]-z)*f;yaw*=1-f}
+ee.set(Math.sin(t*2+i)*.12,yaw,Math.cos(t*1.7+i)*.12);qq.setFromEuler(ee);v1.set(x,yy,z);par.compose(v1,qq,v2);
+sBody.setMatrixAt(i,par);tmp.multiplyMatrices(par,LA);sArm.setMatrixAt(i*2,tmp);tmp.multiplyMatrices(par,LB2);sArm.setMatrixAt(i*2+1,tmp);tmp.multiplyMatrices(par,LL);sLed.setMatrixAt(i,tmp);for(let k=0;k<4;k++){tmp.multiplyMatrices(par,LR[k]);sRot.setMatrixAt(i*4+k,tmp)}}
+[sBody,sArm,sRot,sLed].forEach(m=>m.instanceMatrix.needsUpdate=true)}
+// camera path
+const KP=[[0,280,340,0,0,-20],[-70,150,240,-140,10,10],[-150,60,140,-170,10,10],[-170,22,75,-170,9,0],[-170,10,36,-170,8,-10],[-170,8,8,-190,7,-16],[-185,7,-2,-210,6,-22],[-150,8,-6,-125,7,-30],[-160,9,2,-125,6,-28],[-166,10,32,-100,10,14],[-100,10,8,-100,9,-28],[-100,9,-24,-70,9,-30],[-80,9,-30,-20,9,-30],[-10,9,-32,50,8,-30],[55,9,-30,110,9,-30],[105,11,-30,150,12,-10],[135,24,30,170,8,-15],[175,60,90,170,10,20],[60,220,300,0,40,90]];
+const pc=new T.CatmullRomCurve3(KP.map(k=>new T.Vector3(k[0],k[1],k[2])),false,'centripetal'),lc=new T.CatmullRomCurve3(KP.map(k=>new T.Vector3(k[3],k[4],k[5])),false,'centripetal');
+// UI
+const CH=[
+{t:0,tag:'ANT',h:'Welcome to the campus',b:'Three engines on one site: drones, production and R&D. Keep scrolling to fly the whole complex.',s:['Drone factory','Missile factory','R&D lab']},
+{t:.07,tag:'DRONE SWARM',h:'Hundreds of drones, one sky',b:'Our test swarm patrols the campus, flying coordinated routes over the factories and the apron.',s:['240 drones airborne','Live swarm']},
+{t:.2,tag:'DRONE FACTORY · ASSEMBLY',h:'Inside the assembly line',b:'Robot arms and a moving belt carry every drone from bare frame to finished unit.',s:['10 robot stations','Automated belt']},
+{t:.36,tag:'DRONE FACTORY · MODELS',h:'Meet the drone family',b:'Three models stand on display at the end of the line.',s:['Scout Q4 · quadcopter','Hex H6 · hexacopter','Wing W2 · fixed-wing']},
+{t:.47,tag:'MISSILE FACTORY',h:'The production hall',b:'A long integration hall with an overhead crane, assembly cradles and a rail-served yard outside.',s:['Overhead crane','Assembly cradles','Rail yard']},
+{t:.78,tag:'R&D LAB',h:'Research & development',b:'A glass lab with a holographic design bay, a sensor dome, antennas and a waterside test site.',s:['Holo design bay','Sensor dome','Test site']},
+{t:.93,tag:'CONTACT',h:"Let's build together",b:'Drones, production and R&D on one campus. Get in touch with the Ant team.',s:['hello@ant.example']}];
+const card=$('a_card'),dots=[...document.querySelectorAll('#a_dots i')];let ci=-1,u=0;
+const AB=[{"h": "ক্যাম্পাসে স্বাগতম", "b": "এক সাইটে তিনটা ইঞ্জিন: ড্রোন, প্রোডাকশন আর আর অ্যান্ড ডি। স্ক্রল করে পুরো কমপ্লেক্সে উড়ে দেখুন।", "s": ["ড্রোন ফ্যাক্টরি", "মিসাইল ফ্যাক্টরি", "আর অ্যান্ড ডি ল্যাব"]}, {"h": "শত শত ড্রোন, এক আকাশ", "b": "আমাদের টেস্ট সোয়ার্ম ফ্যাক্টরি আর অ্যাপ্রনের ওপর দিয়ে সমন্বিত পথে ওড়ে।", "s": ["২৪০টা ড্রোন আকাশে", "লাইভ সোয়ার্ম"]}, {"h": "অ্যাসেম্বলি লাইনের ভেতরে", "b": "রোবট আর্ম আর চলমান বেল্ট প্রতিটা ড্রোনকে খালি ফ্রেম থেকে তৈরি ইউনিটে নিয়ে যায়।", "s": ["১০টা রোবট স্টেশন", "স্বয়ংক্রিয় বেল্ট"]}, {"h": "ড্রোন পরিবারের সাথে পরিচয়", "b": "লাইনের শেষে তিনটা মডেল প্রদর্শনীতে দাঁড়িয়ে আছে।", "s": ["Scout Q4 · কোয়াডকপ্টার", "Hex H6 · হেক্সাকপ্টার", "Wing W2 · ফিক্সড-উইং"]}, {"h": "প্রোডাকশন হল", "b": "ওভারহেড ক্রেন, অ্যাসেম্বলি ক্র্যাডল আর বাইরে রেল-সংযুক্ত ইয়ার্ডসহ লম্বা ইন্টিগ্রেশন হল।", "s": ["ওভারহেড ক্রেন", "অ্যাসেম্বলি ক্র্যাডল", "রেল ইয়ার্ড"]}, {"h": "গবেষণা ও উন্নয়ন", "b": "হলোগ্রাফিক ডিজাইন বে, সেন্সর ডোম, অ্যান্টেনা আর পানির ধারে টেস্ট সাইটসহ কাচের ল্যাব।", "s": ["হলো ডিজাইন বে", "সেন্সর ডোম", "টেস্ট সাইট"]}, {"h": "চলুন একসাথে বানাই", "b": "ড্রোন, প্রোডাকশন আর আর অ্যান্ড ডি, এক ক্যাম্পাসে। Ant টিমের সাথে যোগাযোগ করুন।", "s": ["hello@ant.example"]}];
+const cA=i=>Object.assign({},CH[i],window.__LANG==='bn'?AB[i]:{});
+function renderA(i){if(i<0)return;const c=cA(i);$('a_tag').textContent=c.tag;$('a_tt').textContent=c.h;$('a_bd').textContent=c.b;$('a_st').innerHTML=c.s.map(x=>'<span>'+x+'</span>').join('')}
+addEventListener('langchange',()=>renderA(ci));
+function setC(i){if(i===ci)return;ci=i;window.__CH&&window.__CH(CH[i].tag,cA(i).h);card.classList.add('sw');setTimeout(()=>{renderA(i);card.classList.remove('sw')},200);dots.forEach((d,j)=>d.classList.toggle('on',j==i))}
+const sm=t=>t*t*(3-2*t),goT=t=>window.__GO('a',t);
+$('a_b1').onclick=()=>goT(CH[Math.min(6,ci+1)].t+.005);$('a_b2').onclick=()=>goT(1);
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<innerHeight?78:60;cam.updateProjectionMatrix()});dispatchEvent(new Event('resize'));
+const p3=new T.Vector3();
+function loop(ms){try{loop0(ms)}catch(e){console.error(e)}requestAnimationFrame(loop)}
+function loop0(ms){if(window.__ACT!=='a')return;const t=ms/1000,m=document.documentElement.scrollHeight-innerHeight,tg=window.__LP('a');u+=(tg-u)*.05;const uu=Math.min(.9999,u);
+pc.getPoint(uu,p3);cam.position.copy(p3);cam.position.x+=Math.sin(t*1.3)*.25;cam.position.y+=Math.sin(t*1.7)*.2;lc.getPoint(uu,p3);cam.lookAt(p3);
+swarm(t,sm(Math.min(1,Math.max(0,(u-.9)/.06))));
+items.forEach((d,i)=>{d.position.x+=.09;if(d.position.x>-140)d.position.x=-218;const x=d.position.x;d.rotors.forEach(r=>r.parent&&(r.visible=x>-180))});
+bots.forEach(b=>{b.j1.rotation.y=Math.sin(t*.9+b.ph)*.9;b.j2.rotation.z=.9+Math.sin(t*1.3+b.ph)*.5});
+spin.forEach(g=>g.rotors.forEach(r=>r.rotation.y+=.7));
+models.forEach((g,i)=>g.rotation.y=t*.5+i);holo.rotation.y=t*.6;holo.position.y=9+Math.sin(t)*.6;rings[0].rotation.x=t*.5;rings[1].rotation.y=t*.4;
+bridge.position.x=Math.sin(t*.15)*55;trolley.position.x=Math.sin(t*.4)*20;weld.forEach((w,i)=>w.scale.setScalar(.5+Math.abs(Math.sin(t*6+i*2))*1.2));
+train.position.x=((t*8)%700)-350;trucks.forEach((g,i)=>{g.position.x+=.35*(i%2?-1:1)*.7;if(g.position.x>350)g.position.x=-350;if(g.position.x<-350)g.position.x=350});
+dishes.forEach((g,i)=>g.rotation.y=t*.25+i*2);boat.position.y=Math.sin(t*1.2)*.25;boat.position.x=215+Math.sin(t*.2)*12;
+let c=0;CH.forEach((h,i)=>{if(u>=h.t)c=i});setC(c);
+$('a_alt').textContent='ALT '+Math.max(0,Math.round(cam.position.y))+' m';const s=u*96;$('a_tc').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')+':'+String(Math.floor((s%1)*30)).padStart(2,'0');
+$('a_hint').style.opacity=u>.01?0:1;R.render(scene,cam)}
+requestAnimationFrame(loop);
+})();</script>
+<script>(function(){
+const T=THREE,$=id=>document.getElementById(id);
+let R;try{R=new T.WebGLRenderer({antialias:true})}catch(e){$('b_fb').style.display='block';throw e}
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setSize(innerWidth,innerHeight);$('b_stage').insertBefore(R.domElement,$('b_stage').firstChild);
+const scene=new T.Scene();scene.background=new T.Color('#0a0f16').convertSRGBToLinear();scene.fog=new T.Fog(new T.Color('#0a0f16').convertSRGBToLinear(),90,260);
+const cam=new T.PerspectiveCamera(45,innerWidth/innerHeight,.5,600);
+scene.add(new T.HemisphereLight(0xbfd6ff,0x223040,.35));
+const key=new T.DirectionalLight(0xffffff,2.4);key.position.set(25,60,30);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:1,far:200});key.shadow.bias=-.0004;key.shadow.normalBias=.06;scene.add(key);
+const rim=new T.DirectionalLight(0x4f8bff,1.3);rim.position.set(-40,20,-30);scene.add(rim);
+const pm=new T.PMREMGenerator(R);
+(function(){const e=new T.Scene();e.background=new T.Color('#1a2230');const panel=(w,h,x,y,z,c,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};panel(30,18,0,40,0,'#ffffff',6);panel(20,30,-45,10,10,'#cfe0ff',3);panel(20,30,45,5,-15,'#ffd9b0',3);panel(40,10,0,-5,-50,'#ffffff',2);scene.environment=pm.fromScene(e,.04).texture})();
+const floor=new T.Mesh(new T.CircleGeometry(140,64),new T.MeshStandardMaterial({color:new T.Color('#141a22').convertSRGBToLinear(),roughness:.4,metalness:.6}));floor.rotation.x=-Math.PI/2;floor.position.y=-16;floor.receiveShadow=true;scene.add(floor);
+{const c=cvs(256,256),g=c.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'rgba(255,255,255,.28)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);const sp=new T.Mesh(new T.PlaneGeometry(110,110),new T.MeshBasicMaterial({map:CT(c),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));sp.rotation.x=-Math.PI/2;sp.position.y=-15.9;scene.add(sp)}
+function CT(c){const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t}
+const lin=c=>new T.Color(c).convertSRGBToLinear();
+const M=(c,o)=>{o=Object.assign({},o||{});if(o.emissive)o.emissive=lin(o.emissive);return new T.MeshPhysicalMaterial(Object.assign({color:lin(c),roughness:.5,metalness:.3},o))};
+const _bc={};
+function rb(w,h,d,bv){const sw=w-2*bv,sh=h-2*bv,r=Math.max(.01,bv*.8),s=new T.Shape(),x=-sw/2,y=-sh/2;s.moveTo(x+r,y);s.lineTo(x+sw-r,y);s.quadraticCurveTo(x+sw,y,x+sw,y+r);s.lineTo(x+sw,y+sh-r);s.quadraticCurveTo(x+sw,y+sh,x+sw-r,y+sh);s.lineTo(x+r,y+sh);s.quadraticCurveTo(x,y+sh,x,y+sh-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);const g=new T.ExtrudeGeometry(s,{depth:d-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:4});g.translate(0,0,-(d-2*bv)/2);return g}
+function boxR(w,h,d,m){const mn=Math.min(w,h,d);if(mn<.3||m===pcb)return new T.Mesh(new T.BoxGeometry(w,h,d),m);const k=[w,h,d].join();if(!_bc[k])_bc[k]=rb(w,h,d,Math.min(.16,mn*.18));return new T.Mesh(_bc[k],m)}
+function genPcb(){const c=cvs(512,512),g=c.getContext('2d');g.fillStyle='#0d6b41';g.fillRect(0,0,512,512);g.strokeStyle='#1f9a62';g.lineWidth=3;for(let i=0;i<46;i++){g.beginPath();let x=Math.random()*512,y=Math.random()*512;g.moveTo(x,y);for(let k=0;k<4;k++){if(k%2)x+=(Math.random()-.5)*160;else y+=(Math.random()-.5)*160;g.lineTo(x,y)}g.stroke()}for(let i=0;i<120;i++){g.fillStyle='#e7c25a';g.beginPath();g.arc(Math.random()*512,Math.random()*512,3,0,7);g.fill();g.fillStyle='#062d1b';g.beginPath();g.arc(g.canvas?0:0,0,0,0,0);}g.fillStyle='#ffffffcc';g.font='bold 14px monospace';g.fillText('ANT FC v2',30,480);g.fillText('GND  3V3  SDA  SCL',220,30);return CT(c)}
+function genWeave(){const c=cvs(64,64),g=c.getContext('2d');for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?'#2b3038':'#171b21';g.fillRect(i*8,j*8,8,8);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(i*8,j*8+((i+j)%2?0:4),8,2)}const t=CT(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);return t}
+const carbon=M('#ffffff',{map:genWeave(),metalness:.3,roughness:.35,clearcoat:1,clearcoatRoughness:.1}),alu=M('#c9d1dc',{metalness:1,roughness:.28}),pcb=M('#ffffff',{map:genPcb(),roughness:.42,metalness:.15,clearcoat:.7,clearcoatRoughness:.2}),gold=M('#f0c050',{metalness:1,roughness:.22}),copper=M('#d98447',{metalness:1,roughness:.3}),blk=M('#16191d',{roughness:.45,clearcoat:.6}),blue=M('#2a5fd0',{roughness:.35,clearcoat:.8}),redM=M('#c81f2a',{roughness:.35,clearcoat:.8}),whiteM=M('#eef1f5',{roughness:.45,clearcoat:.6}),orange=M('#f29a1f',{roughness:.35,clearcoat:.7}),grey=M('#7a8492',{metalness:.85,roughness:.35}),
+glowC=M('#7fe8ff',{emissive:'#7fe8ff',emissiveIntensity:1.8}),glowR=M('#ff3b47',{emissive:'#ff3b47',emissiveIntensity:1.8}),glowG=M('#5dff9a',{emissive:'#5dff9a',emissiveIntensity:1.8}),
+glass=M('#cfe8ff',{transparent:true,opacity:.14,roughness:.02,metalness:0,clearcoat:1,clearcoatRoughness:0,depthWrite:false,envMapIntensity:2}),tan=M('#c9a66b',{roughness:.8,metalness:0});
+const v=(x,y,z)=>new T.Vector3(x,y,z),cyl=(r,h,m,s=24,r2)=>new T.Mesh(new T.CylinderGeometry(r,r2==null?r:r2,h,s),m),box=boxR,sph=(r,m,s=16)=>new T.Mesh(new T.SphereGeometry(r,s,s),m);
+const at=(o,x,y,z,ry,rz,rx)=>{o.position.set(x,y,z);if(ry)o.rotation.y=ry;if(rz)o.rotation.z=rz;if(rx)o.rotation.x=rx;return o};
+const grp=(...a)=>{const g=new T.Group();a.forEach(o=>g.add(o));return g};
+const CH=[];
+function makeChap(o){o.group=new T.Group();o.types=[];o.links=[];o.anim=[];scene.add(o.group);o.group.visible=false;CH.push(o);return o}
+function add(ch,name,desc,items){const t={name,desc,ch,insts:items.map(([obj,h,d])=>({obj,home:v(...h),dir:v(...d)}))};t.insts.forEach(i=>{ch.group.add(i.obj);i.obj.position.copy(i.home)});ch.types.push(t);return t}
+const link=(ch,a,b,col)=>ch.links.push({a,b,col:col||0x7fe8ff});
+const spinners=[];
+// ---------- 1. DRONE ----------
+const C0=makeChap({tag:'01 · DRONE',title:'ড্রোন কীভাবে বানানো হয়',body:'স্ক্রল করলে ড্রোনটা খুলে যাবে। প্রতিটা অংশ চাপ দিয়ে দেখুন সেটা কী কাজ করে।',d:46,ty:0});
+const sg=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const gearG=()=>{const g=new T.Group();[-1,1].forEach(sx=>{[-1,1].forEach(sz=>g.add(at(box(.35,3.4,.35,carbon),sx*3.2,0,sz*2.3)));g.add(at(cyl(.3,7,carbon,8),sx*3.2,-1.8,0,0,0,Math.PI/2))});return g};
+const plateG=()=>{const g=grp(at(box(22,.4,1.5,carbon),0,0,0,Math.PI/4),at(box(22,.4,1.5,carbon),0,0,0,-Math.PI/4),at(box(5.5,.35,5.5,carbon),0,.05,0));sg.forEach(s=>g.add(at(cyl(.3,1.9,alu,10),s[0]*2.4,1,s[1]*2.4)));return g};
+const escG=()=>grp(box(1.8,.3,1.2,pcb),at(box(.6,.25,.6,blk),0,.25,0),at(box(1.9,.1,.25,gold),0,.17,.5));
+const motorG=()=>{const g=grp(at(cyl(1.4,1.3,alu,28),0,0,0),at(cyl(.95,.3,blk,20),0,.75,0),at(cyl(.2,.9,gold,8),0,1,0),at(cyl(1.42,.12,redM,28),0,-.45,0));return g};
+const propG=()=>{const g=grp(at(box(9,.1,.95,blk),0,0,0),at(cyl(.5,.5,redM,16),0,.1,0),at(box(.3,.12,.8,blk),0,0,0));g.spinY=true;spinners.push(g);return g};
+const fcG=()=>{const g=grp(box(3.8,.25,3.8,pcb),at(box(1,.22,1,blk),0,.2,0),at(box(.5,.15,.5,grey),1.1,.2,.8),at(box(.3,.15,.3,glowG),-1.4,.2,1.4),at(box(.3,.15,.3,glowR),-1.4,.2,1.0));[-1,1].forEach(s=>g.add(at(box(.15,.3,3.4,gold),s*1.8,.1,0)));return g};
+const batG=()=>grp(box(6,2,3,blue),at(box(4,.1,2,whiteM),0,1.02,0),at(box(1,.9,1.2,gold),3.5,0,0),at(box(.15,.15,1,redM),3.9,.2,.3));
+const rxG=()=>{const g=grp(box(2.2,.5,1.2,blk),at(box(.4,.1,.4,glowG),.7,.3,0));[-1,1].forEach(s=>g.add(at(cyl(.06,3.2,blk,6),s*.8,1.5,-.3,0,s*-.35)));return g};
+const gpsG=()=>grp(cyl(1.4,.45,whiteM,28),at(cyl(1.1,.1,blk,24),0,.26,0),at(cyl(.15,2.8,grey,8),0,-1.6,0),at(cyl(1.45,.06,glowC,28),0,-.18,0));
+const camG=()=>grp(sph(1.1,blk),at(cyl(.6,.7,grey,16),0,-.2,.9,0,0,Math.PI/2),at(sph(.35,glowC,10),0,-.2,1.3),at(torus(1.5,.12,alu),0,0,0,Math.PI/2));
+function torus(r,t,m){return new T.Mesh(new T.TorusGeometry(r,t,8,32),m)}
+const D=[];
+const tGear=add(C0,'Landing gear','নামার সময় ধাক্কা সামলায় আর ক্যামেরা-ব্যাটারিকে মাটি থেকে উঁচুতে রাখে।',[[gearG(),[0,-3.6,0],[0,-7,0]]]);
+const tBat=add(C0,'LiPo battery','পুরো ড্রোনকে বিদ্যুৎ দেয়। ভারী অংশ, তাই ভারসাম্যের জন্য মাঝখানে নিচে রাখা হয়।',[[batG(),[0,-1.9,0],[0,-3.8,0]]]);
+const tCam=add(C0,'Camera + gimbal','গিম্বাল ক্যামেরাকে স্থির রাখে, ড্রোন নড়লেও ছবি কাঁপে না।',[[camG(),[0,-1,3.9],[0,-4,7]]]);
+const tPlate=add(C0,'Frame + arms','কার্বন ফাইবারের কাঠামো। হালকা কিন্তু খুব শক্ত, সব যন্ত্রাংশ এর ওপর বসে।',[[plateG(),[0,0,0],[0,-.5,0]]]);
+const tEsc=add(C0,'ESC ×4','Electronic Speed Controller: ফ্লাইট কন্ট্রোলারের সিগন্যাল নিয়ে প্রতিটা মোটরে কতটা শক্তি যাবে ঠিক করে।',sg.map(s=>[escG(),[s[0]*4.6,-.3,s[1]*4.6],[s[0]*2.2,-3.6,s[1]*2.2]]));
+const tMot=add(C0,'Brushless motors ×4','প্রতিটা প্রপেলার আলাদা মোটরে ঘোরে। কোনটা বেশি কোনটা কম ঘুরলেই ড্রোন ঘোরে, এগোয়, ওঠে-নামে।',sg.map(s=>[motorG(),[s[0]*7.1,.85,s[1]*7.1],[s[0]*4.5,1.2,s[1]*4.5]]));
+const tProp=add(C0,'Propellers ×4','বাতাস নিচে ঠেলে ওপরে ওঠার বল (thrust) তৈরি করে। পাশের দুটো উল্টো দিকে ঘোরে যেন ড্রোন লাট্টুর মতো না ঘোরে।',sg.map(s=>[propG(),[s[0]*7.1,1.9,s[1]*7.1],[s[0]*5.5,7,s[1]*5.5]]));
+const tFC=add(C0,'Flight controller','ড্রোনের মস্তিষ্ক। সেন্সর পড়ে প্রতি সেকেন্ডে শত শত বার মোটরের গতি ঠিক করে ড্রোনকে স্থির রাখে।',[[fcG(),[0,.95,0],[0,3.4,0]]]);
+const tRx=add(C0,'Receiver','রিমোট থেকে আসা রেডিও সিগন্যাল ধরে ফ্লাইট কন্ট্রোলারকে দেয়।',[[rxG(),[0,1.55,-1.7],[-3.5,6.5,-4]]]);
+const tTop=add(C0,'Top plate','ওপরের প্লেট। ভেতরের বোর্ড ঢেকে রাখে আর GPS-এর মাস্ট ধরে রাখে।',[[grp(box(5,.3,5,carbon)),[0,2.3,0],[0,10.5,0]]]);
+const tGps=add(C0,'GPS module','উপগ্রহ থেকে অবস্থান জেনে ড্রোনকে এক জায়গায় ধরে রাখতে আর ফিরে আসতে সাহায্য করে।',[[gpsG(),[0,5.3,-2.3],[2,14,-3]]]);
+link(C0,tBat,tEsc,0xff9a2e);link(C0,tEsc,tMot,0xff9a2e);link(C0,tFC,tEsc,0x7fe8ff);link(C0,tRx,tFC,0x7fe8ff);link(C0,tGps,tFC,0x7fe8ff);link(C0,tCam,tFC,0x7fe8ff);
+// ---------- 2. REMOTE CONTROL ----------
+const C1=makeChap({tag:'02 · REMOTE CONTROL',title:'রিমোট কন্ট্রোল সিস্টেম',body:'স্টিক নাড়ালে সংখ্যা তৈরি হয়, রেডিও সেটা ড্রোনে পাঠায়। উল্টো দিকে টেলিমেট্রি ফিরে আসে গ্রাউন্ড স্টেশনে।',d:52,ty:1});
+const TX=-15;
+function cvs(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const scrC=cvs(256,128),sx=scrC.getContext('2d');sx.fillStyle='#0b2a4a';sx.fillRect(0,0,256,128);sx.fillStyle='#7fe8ff';sx.font='bold 26px monospace';sx.fillText('TX  BAT 7.9V',14,40);sx.fillText('LINK  100%',14,80);sx.fillText('MODE  LOITER',14,118);
+const scrT=CT(scrC);
+const stickG=()=>grp(box(2.6,1,2.6,alu),at(cyl(.3,2.6,grey,12),0,1.6,0),at(sph(.65,redM,14),0,3,0));
+const ptxB=add(C1,'Bottom shell','রিমোটের নিচের খোল। ভেতরের বোর্ড ও ব্যাটারি ধরে রাখে।',[[grp(box(13,1.3,7,blk)),[TX,-1.5,0],[0,-6,0]]]);
+const ptxBat=add(C1,'Transmitter battery','রিমোটকে বিদ্যুৎ দেয়।',[[grp(box(4.5,1.4,2.2,blue),at(box(.1,.1,1,gold),2.3,0,0)),[TX+3,-.4,1.5],[0,-3,3]]]);
+const ptxPcb=add(C1,'Main board (MCU)','স্টিক ও সুইচের সংখ্যা পড়ে ডিজিটাল প্যাকেটে রূপ দেয়।',[[grp(box(10.5,.25,5,pcb),at(box(1.8,.22,1.8,blk),-1,.2,0),at(box(.5,.15,.5,glowG),3,.2,1.5)),[TX,.1,0],[0,0,0]]]);
+const ptxRf=add(C1,'RF module (2.4 GHz)','প্যাকেটকে রেডিও তরঙ্গে বদলে অ্যান্টেনার মাধ্যমে ড্রোনের দিকে পাঠায়।',[[grp(box(2.6,.6,2,alu),at(box(2.2,.15,.3,gold),0,-.3,1)),[TX+4,.6,-1.2],[2,4,-3]]]);
+const ptxG=add(C1,'Stick gimbals ×2','স্টিকের নিচে সেন্সর আছে; আপনি নাড়ালে সেটা ভোল্টেজ আর পরে সংখ্যায় বদলে যায়।',[[stickG(),[TX-3.2,.9,1],[-3,6,3]],[stickG(),[TX+3.2,.9,1],[3,6,3]]]);
+const ptxScr=add(C1,'Screen','ব্যাটারি, সিগন্যালের মান আর ফ্লাইট মোড দেখায়।',[[grp(box(4,.2,2.4,M('#0b2a4a',{map:scrT,emissive:'#ffffff',emissiveMap:scrT,emissiveIntensity:.8}))),[TX,1.4,-1.8],[0,9,-4]]]);
+const ptxAnt=add(C1,'Antenna','তরঙ্গ পাঠানোর জন্য অ্যান্টেনা। দিক ঠিক থাকলে সিগন্যাল ভালো যায়।',[[grp(cyl(.3,7,blk,10)),[TX+5.5,4,-2.5],[2,5,-2]]]);
+const ptxT=add(C1,'Top shell','রিমোটের ওপরের খোল, গ্রিপসহ।',[[grp(box(13,1.2,7,blk),at(cyl(1.2,6,blk,16),-6.5,-.2,.5,0,0,Math.PI/2),at(cyl(1.2,6,blk,16),6.5,-.2,.5,0,0,Math.PI/2)),[TX,2.2,0],[0,13,0]]]);
+const mini=()=>{const g=grp(box(4,1,4,carbon));sg.forEach(s=>{g.add(at(cyl(.5,.6,alu,12),s[0]*3,.3,s[1]*3));g.add(at(cyl(2.2,.05,M('#ff3b47',{transparent:true,opacity:.4}),16),s[0]*3,.75,s[1]*3));g.add(at(box(6,.25,.5,carbon),0,0,0,s[0]*s[1]>0?Math.PI/4:-Math.PI/4))});return g};
+const droneD=mini();droneD.position.set(17,3.5,0);C1.group.add(droneD);
+const prx=add(C1,'Receiver on drone','ড্রোনের ভেতরের রিসিভার সিগন্যাল ধরে ফ্লাইট কন্ট্রোলারে পাঠায়।',[[rxG(),[17,4.6,0],[0,7,0]]]);
+function lapG(){const c=cvs(256,160);const t=CT(c);const scr=box(10,6,.3,M('#111',{map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.9}));const g=grp(box(10.6,.5,7,grey),at(box(10.6,6.4,.3,blk),0,3.2,-3.4,0,0,0),at(scr,0,3.2,-3.22));g.children[1].rotation.x=0;g.tex=t;g.cv=c;g.rotation.x=0;return g}
+const lap=lapG();const pLap=add(C1,'Ground station','ড্রোন থেকে ফেরত আসা টেলিমেট্রি (উচ্চতা, ব্যাটারি, অবস্থান) এখানে দেখা যায়।',[[lap,[2,-9,10],[0,-1,7]]]);
+link(C1,ptxG,ptxPcb,0x7fe8ff);link(C1,ptxPcb,ptxRf,0x7fe8ff);link(C1,ptxBat,ptxPcb,0xff9a2e);link(C1,prx,pLap,0x5dff9a);
+const waves=[0,1,2,3,4].map(()=>{const m=new T.Mesh(new T.TorusGeometry(1.3,.1,8,40),new T.MeshBasicMaterial({color:0x7fe8ff,transparent:true}));m.rotation.y=Math.PI/2;C1.group.add(m);return m});
+function drawLap(t){const g=lap.cv.getContext('2d');g.fillStyle='#0b1a2a';g.fillRect(0,0,256,160);g.save();g.translate(80,80);g.rotate(Math.sin(t)*.25);g.fillStyle='#3a86d6';g.fillRect(-60,-60,120,60);g.fillStyle='#7a5a32';g.fillRect(-60,0,120,60);g.restore();g.strokeStyle='#fff';g.strokeRect(20,20,120,120);g.fillStyle='#7fe8ff';g.font='bold 15px monospace';g.fillText('ALT '+(42+Math.round(Math.sin(t)*6))+'m',150,36);g.fillText('BAT 94%',150,62);g.fillText('GPS 14 sat',150,88);g.fillText('LINK OK',150,114);lap.tex.needsUpdate=true}
+C1.anim.push((t,e)=>{const a=ptxAnt.insts[0].obj.position,b=prx.insts[0].obj.position;waves.forEach((w,k)=>{const s=((t*.35+k/5)%1);w.position.lerpVectors(v(a.x,a.y+3.5,a.z),v(b.x,b.y,b.z),s);w.scale.setScalar(.5+s*2);w.material.opacity=(1-s)*.8*Math.min(1,e*2)});if(Math.floor(t*10)%3==0)drawLap(t)});
+// ---------- 3. ROBOT ----------
+const C2=makeChap({tag:'03 · ROBOTICS',title:'রোবটের ভেতরে কী আছে',body:'বামে কাজ করা রোবট-আর্ম। মাঝখানে তার একটা জয়েন্ট খুলে দেখানো, ডানে কন্ট্রোলার ক্যাবিনেট।',d:62,ty:0});
+const arm=new T.Group();const base=cyl(3.6,1.5,grey,28);base.position.y=.75;arm.add(base);
+const j1=new T.Group();j1.position.y=1.5;arm.add(j1);j1.add(at(cyl(2.6,2,orange,28),0,1,0));j1.add(at(box(1.9,7,1.9,orange),0,5.5,0));
+const j2=new T.Group();j2.position.y=8.6;j1.add(j2);j2.add(at(cyl(1.5,2.4,grey,20),0,0,0,0,0,Math.PI/2));j2.add(at(box(1.6,6.5,1.6,whiteM),0,3.2,0));
+const j3=new T.Group();j3.position.y=6.6;j2.add(j3);j3.add(at(cyl(1.2,2,grey,20),0,0,0,0,0,Math.PI/2));j3.add(at(box(1.3,4.5,1.3,orange),0,2.2,0));
+const gr1=box(.4,1.6,.8,dark0());const gr2=box(.4,1.6,.8,dark0());function dark0(){return blk}
+const hand=new T.Group();hand.position.y=4.6;j3.add(hand);hand.add(at(cyl(.9,.8,grey,16),0,0,0));hand.add(at(gr1,-.8,1,0));hand.add(at(gr2,.8,1,0));
+const tArm=add(C2,'6-axis robot arm','কয়েকটা জয়েন্ট একটার পর একটা জোড়া। প্রতিটা জয়েন্টে মোটর আছে, কন্ট্রোলার সবগুলো একসাথে চালায়।',[[arm,[-24,-2,0],[0,0,0]]]);
+const JX=2;function ax(o){o.rotation.z=Math.PI/2;return o}
+const pcap=add(C2,'Rear cap','জয়েন্টের পেছনের ঢাকনা, ভেতরের অংশ বাইরের ধুলো-পানি থেকে বাঁচায়।',[[grp(ax(cyl(2.6,.8,blk,28))),[JX-6.6,0,0],[-9,0,0]]]);
+const pdrv=add(C2,'Driver board','কন্ট্রোলারের নির্দেশ নিয়ে মোটরে কতটা কারেন্ট যাবে ঠিক করে।',[[grp(ax(cyl(2.3,.25,pcb,28)),at(box(.25,1,1),.2,.4,0),at(box(.2,.9,.9,blk),.2,0,.3)),[JX-5.2,0,0],[-6,0,0]]]);
+const penc=add(C2,'Encoder','ঘূর্ণনের ঠিক কোণ মাপে, তাই রোবট জানে জয়েন্ট এখন কোথায়।',[[grp(ax(cyl(2,.15,alu,40)),at(box(.3,.4,.6,glowC),.2,1.9,0)),[JX-3.7,0,0],[-3,0,0]]]);
+const pbr=add(C2,'Brake','বিদ্যুৎ চলে গেলেও যেন রোবটের হাত পড়ে না যায়, সেজন্য জয়েন্ট আটকে রাখে।',[[grp(ax(cyl(2.3,.5,redM,28))),[JX-2.4,0,0],[0,-7,0]]]);
+const pst=add(C2,'Stator (coils)','তামার কয়েল। এখানে বিদ্যুৎ গেলে চুম্বকীয় ক্ষেত্র তৈরি হয়।',[[grp(ax(cyl(2.3,2.6,copper,32)),ax(cyl(1.8,2.62,blk,32))),[JX,0,0],[0,0,0]]]);
+const rotG=grp(ax(cyl(1.3,2.8,alu,24)));for(let i=0;i<8;i++){const a=i/8*6.283;rotG.add(at(box(2.6,.35,.35,redM),0,Math.cos(a)*1.3,Math.sin(a)*1.3,0,0,0))}
+const prot=add(C2,'Rotor (magnets)','ভেতরের ঘূর্ণায়মান অংশ। কয়েলের টানে খুব দ্রুত ঘোরে।',[[rotG,[JX,0,0],[0,-7.5,0]]]);
+const pgb=add(C2,'Harmonic gearbox','মোটরের দ্রুত ঘোরা গতি কমিয়ে জোর বাড়ায়। ধীরে কিন্তু শক্তিশালী নড়াচড়া পাওয়া যায়।',[[grp(ax(cyl(2.4,1.4,alu,40)),ax(cyl(1.9,1.5,gold,40)),ax(cyl(1.3,1.6,grey,6))),[JX+3.1,0,0],[3,0,0]]]);
+const pfl=add(C2,'Output flange','আর্মের পরের অংশ এখানে বোল্ট দিয়ে লাগে।',[[grp(ax(cyl(2.7,.7,alu,36)),...[0,1,2,3,4,5].map(i=>at(cyl(.22,.75,blk,8),0,Math.cos(i*1.047)*2,Math.sin(i*1.047)*2,0,0,Math.PI/2))),[JX+5.2,0,0],[7,0,0]]]);
+const phs=add(C2,'Housing','জয়েন্টের বাইরের খোল (এখানে স্বচ্ছ দেখানো হয়েছে)।',[[grp(ax(cyl(2.9,13,glass,32))),[JX-.4,0,0],[0,9,0]]]);
+const pps=add(C2,'Power supply','প্রধান লাইনের বিদ্যুৎ রোবটের উপযোগী ডিসি ভোল্টেজে বদলায়।',[[grp(box(6,1.6,5,grey),at(cyl(1.6,.1,blk,24),0,.85,0)),[24,-4,0],[0,-7,0]]]);
+const pmc=add(C2,'Motion controller','রোবটের মস্তিষ্ক। পথ হিসাব করে প্রতিটা জয়েন্টকে কত ঘুরতে হবে জানায়।',[[grp(box(6,.8,5,pcb),at(box(1.6,.3,1.6,blk),0,.5,0),at(box(.4,.2,.4,glowG),2,.5,1.5)),[24,-1.8,0],[0,-1.5,0]]]);
+const psd=add(C2,'Servo drives','প্রতিটা জয়েন্টের জন্য একটা ড্রাইভার, যা মোটরে কারেন্ট সরবরাহ করে।',[[grp(...[-2,0,2].map(x=>at(box(1.6,2.2,4.6,M('#3d6fb5')),x,0,0))),[24,.6,0],[0,4,0]]]);
+const ppd=add(C2,'Teach pendant','হাতে ধরা স্ক্রিন, যেটা দিয়ে মানুষ রোবটকে কাজ শেখায়।',[[grp(box(3.4,.4,5.4,blk),at(box(2.8,.1,3,glowC),0,.25,-.4)),[24,3.2,0],[7,9,4]]]);
+const pcab=add(C2,'Cabinet','সব ইলেকট্রনিক্স একসাথে রাখার ধাতব বাক্স (স্বচ্ছ দেখানো)।',[[grp(box(8,11,7,glass)),[24,.4,0],[0,0,-9]]]);
+link(C2,pps,pmc,0xff9a2e);link(C2,pmc,psd,0x7fe8ff);link(C2,psd,pdrv,0x7fe8ff);link(C2,pdrv,pst,0xff9a2e);link(C2,penc,pdrv,0x5dff9a);
+C2.anim.push((t,e)=>{j1.rotation.y=Math.sin(t*.6);j2.rotation.z=.5+Math.sin(t*.8)*.4;j3.rotation.z=-.8+Math.sin(t*1.1)*.5;const o=.35+.3*Math.sin(t*2);gr1.position.x=-.35-o*.5;gr2.position.x=.35+o*.5;rotG.rotation.x=t*8;pgb.insts[0].obj.children[2].rotation.x=t*8;pfl.insts[0].obj.rotation.x=t*.16});
+// ---------- 4. ELECTRONICS BOARD ----------
+const C3=makeChap({tag:'04 · ELECTRONICS',title:'ইলেকট্রনিক্স বোর্ড',body:'ফ্লাইট কন্ট্রোলারের সার্কিট বোর্ড। স্তরগুলো আলাদা হবে, তারপর প্রতিটা চিপ ও কম্পোনেন্ট ওপরে উঠে আসবে।',d:44,ty:0});
+const pbot=add(C3,'Bottom copper layer','নিচের তামার স্তর, সাধারণত গ্রাউন্ড (০ ভোল্ট) হিসেবে কাজ করে।',[[grp(box(20,.12,20,copper)),[0,-.5,0],[0,-5,0]]]);
+const pcore=add(C3,'FR4 core','ফাইবারগ্লাস-রেজিনের মাঝের স্তর, বিদ্যুৎ অন্তরণ করে আর বোর্ডকে শক্ত রাখে।',[[grp(box(20,.5,20,tan)),[0,-.2,0],[0,-2.2,0]]]);
+const trG=grp(box(20,.22,20,pcb));[[-8,-3,0,-3,14],[0,-5,0,0,8],[0,0,7,0,14]].forEach(s=>{});
+[[0,0,12,.3,0.2,0],[-6,-3,.3,7,0,0],[3,-4,.3,8,0,0],[5,0,9,.3,0,0],[-4,4,8,.3,0,0],[0,-6,.3,6,0,0],[6,4,.3,8,0,0]].forEach(([x,z,w,d])=>trG.add(at(box(w,.08,d,copper),x,.15,z)));
+const ptop=add(C3,'Top layer + traces','সবুজ আবরণের নিচে তামার সরু পথ (trace)। এগুলো কম্পোনেন্টগুলোকে একটার সাথে আরেকটা জোড়ে।',[[trG,[0,.05,0],[0,1.2,0]]]);
+const mcuG=grp(box(4,.8,4,blk));[-1,1].forEach(s=>{mcuG.add(at(box(4.4,.15,.1,gold),0,-.3,s*2));mcuG.add(at(box(.1,.15,4.4,gold),s*2,-.3,0))});mcuG.add(at(cyl(.2,.05,whiteM,10),-1.4,.42,-1.4));
+const pmcu=add(C3,'Microcontroller (MCU)','প্রসেসর। প্রোগ্রাম চালিয়ে সেন্সর পড়ে, হিসাব করে, মোটরের জন্য নির্দেশ তৈরি করে।',[[mcuG,[0,.6,0],[0,11,0]]]);
+const pimu=add(C3,'IMU (gyro + accelerometer)','ঘূর্ণন ও ত্বরণ মাপে। ড্রোন কতটা কাত হয়েছে এখান থেকেই জানা যায়।',[[grp(box(1.8,.6,1.8,M('#3a4350'))),[5.2,.4,-3],[2,8,-1]]]);
+const pbar=add(C3,'Barometer','বাতাসের চাপ মেপে উচ্চতা আন্দাজ করে।',[[grp(box(1.4,.6,1.4,alu),at(cyl(.25,.1,blk,10),0,.35,0)),[6.2,.4,2.4],[3,6,1]]]);
+const preg=add(C3,'Voltage regulator','ব্যাটারির ভোল্টেজ কমিয়ে চিপের উপযোগী ৩.৩ ভোল্ট বানায়।',[[grp(box(2.6,1,1.8,blk),at(box(2.8,.15,.3,gold),0,-.4,.5)),[-6,.6,-5.5],[-3,7,-2]]]);
+const pcap2=add(C3,'Capacitors','ছোট ব্যাটারির মতো। ভোল্টেজ স্থির রাখে আর হঠাৎ ওঠানামা মসৃণ করে।',[-7.8,-6.6,-5.4,-4.2,-3,-1.8].map(x=>[grp(cyl(.5,1,M('#b7bec9',{metalness:.8}),14),at(cyl(.52,.2,blk,14),0,.4,0)),[x,.7,5],[0,4.5+Math.abs(x)*.1,3]]));
+const pxt=add(C3,'Crystal oscillator','নির্ভুল তালে স্পন্দিত হয়, এটাই চিপের ঘড়ি।',[[grp(box(1.6,.5,.8,alu)),[-3.2,.4,2.2],[-2,9,3]]]);
+const pusb=add(C3,'USB-C port','কম্পিউটার জুড়ে সেটিংস ও সফটওয়্যার আপডেট করার জন্য।',[[grp(box(3,1.1,2.4,alu),at(box(2,.4,.4,blk),0,0,1.2)),[0,.7,9],[0,4,6]]]);
+const phd=add(C3,'Motor header pins','এখান থেকে চারটা ESC-তে কন্ট্রোল সিগন্যাল যায়।',[[grp(...[0,1,2,3,4,5,6,7].map(i=>at(box(.35,1.2,.35,gold),i*.8-2.8,0,0)),at(box(6.4,.6,.9,blk),0,-.3,0)),[0,.7,-9],[0,5,-5]]]);
+const psd2=add(C3,'microSD slot','ফ্লাইটের ডেটা (ব্ল্যাকবক্স লগ) সংরক্ষণ করে।',[[grp(box(3,.5,3.2,blk),at(box(2.6,.1,.5,gold),0,.3,1.3)),[7,.5,-7.3],[4,3,-4]]]);
+const pled=add(C3,'Status LEDs','বোর্ড চালু আছে কি না, GPS পেয়েছে কি না, এমন অবস্থা আলো দিয়ে জানায়।',[glowR,glowG,glowC].map((m,i)=>[grp(box(.5,.3,.5,m)),[8.6,.3,5.5+i*1],[3,11,2+i]]));
+const pjst=add(C3,'JST connectors','রিসিভার, GPS, ক্যামেরার তার জোড়ার সকেট।',[[grp(box(2,1.2,1.4,whiteM),at(box(1.6,.2,.3,gold),0,.65,0)),[-8.5,.7,7],[-4,5,2]]]);
+link(C3,pimu,pmcu,0x7fe8ff);link(C3,pbar,pmcu,0x7fe8ff);link(C3,preg,pmcu,0xff9a2e);link(C3,pxt,pmcu,0x5dff9a);link(C3,pmcu,phd,0x7fe8ff);link(C3,pusb,pmcu,0x7fe8ff);
+// ---------- 5. SATELLITE ----------
+const C4=makeChap({tag:'05 · SATELLITE',title:'স্যাটেলাইট কীভাবে কাজ করে',body:'একটা ছোট স্যাটেলাইট খুলে দেখুন: বিদ্যুৎ, কম্পিউটার, দিক ঠিক রাখা আর ভূ-কেন্দ্রের সাথে যোগাযোগ।',d:54,ty:0});
+const sTex=(()=>{const c=cvs(128,64),g=c.getContext('2d');g.fillStyle='#173a7a';g.fillRect(0,0,128,64);g.strokeStyle='#7fa8ea';for(let i=0;i<=128;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,64);g.stroke()}for(let j=0;j<=64;j+=16){g.beginPath();g.moveTo(0,j);g.lineTo(128,j);g.stroke()}return CT(c)})();
+const solM=M('#ffffff',{map:sTex,metalness:.6,roughness:.3}),dishM=M('#eef1f5',{side:T.DoubleSide,metalness:.5});
+const busG=()=>{const g=grp(box(8,8,8,glass));[-4,4].forEach(a=>[-4,4].forEach(b=>{g.add(at(box(.3,8.3,.3,alu),a,0,b));g.add(at(box(8.3,.3,.3,alu),0,a,b));g.add(at(box(.3,.3,8.3,alu),a,b,0))}));return g};
+const panelG=s=>grp(at(box(14,.25,7,solM),s*8.5,0,0),at(box(3,.3,.6,grey),s*1.5,0,0));
+const wheelG=(rz,rx)=>{const inner=grp(cyl(1.4,.6,M('#8a94a2',{metalness:.8}),24),at(cyl(1.5,.15,redM,24),0,.3,0));const w=grp(inner);w.rotation.z=rz;w.rotation.x=rx;w.inner=inner;return w};
+const wheels=[wheelG(0,0),wheelG(Math.PI/2,0),wheelG(0,Math.PI/2)];
+const dishG=()=>{const d=new T.Mesh(new T.SphereGeometry(3.2,24,10,0,Math.PI*2,0,Math.PI/3),dishM);d.rotation.x=Math.PI;d.position.y=2.6;return grp(at(cyl(.2,4,grey,8),0,.6,0),d,at(sph(.3,glowR,8),0,3.4,0))};
+const sStr=add(C4,'Structure','অ্যালুমিনিয়ামের কাঠামো। রকেটে ওঠার ঝাঁকুনি সহ্য করে সব যন্ত্র ধরে রাখে।',[[busG(),[0,0,0],[0,0,0]]]);
+const sSol=add(C4,'Solar panels ×2','সূর্যের আলো থেকে বিদ্যুৎ বানায়। কক্ষপথে পৌঁছে ডানার মতো মেলে দেওয়া হয়।',[[panelG(1),[4,0,0],[8,0,0]],[panelG(-1),[-4,0,0],[-8,0,0]]]);
+const sBat=add(C4,'Battery','পৃথিবীর ছায়ায় গেলে যখন সূর্যের আলো থাকে না, তখন বিদ্যুৎ জোগায়।',[[grp(box(4,2,3.4,blue),at(box(1,.9,1.2,gold),2.4,0,0)),[-1.6,-2.4,0],[-3,-5,0]]]);
+const sObc=add(C4,'Onboard computer','স্যাটেলাইটের কম্পিউটার। সব যন্ত্র পরিচালনা করে আর ডেটা সামলায়।',[[grp(box(5,.35,5,pcb),at(box(1.5,.3,1.5,blk),0,.3,0),at(box(.4,.2,.4,glowG),1.8,.25,1.8)),[0,1,0],[0,3,0]]]);
+const sWh=add(C4,'Reaction wheels ×3','ঘুরন্ত চাকা। চাকার গতি বাড়ালে স্যাটেলাইট উল্টো দিকে ঘোরে, কোনো জ্বালানি ছাড়াই দিক ঠিক হয়।',[[wheels[0],[2.4,-2.6,-2.4],[3,-4,-3]],[wheels[1],[2.4,-1,1.2],[6,-2,2]],[wheels[2],[-2.2,-2.6,-2.2],[-4,-4,-5]]]);
+const sRad=add(C4,'Transceiver','ভূ-কেন্দ্রের সাথে রেডিও যোগাযোগ: নির্দেশ নেয় আর তথ্য পাঠায়।',[[grp(box(2.6,1,2,M('#2e3a4a')),at(box(2,.1,.4,gold),0,.55,0)),[-2,2.8,2],[-5,4,4]]]);
+const sStar=add(C4,'Star tracker','আকাশের তারা দেখে স্যাটেলাইট নিজের দিক বুঝে নেয়।',[[grp(box(1.8,1.8,1.8,blk),at(cyl(.7,1.4,grey,16),0,0,1.4,0,0,Math.PI/2)),[2.8,2.6,5],[4,4,7]]]);
+const sCam=add(C4,'Payload camera','পৃথিবীর ছবি তোলে, স্যাটেলাইটের মূল কাজের যন্ত্র।',[[grp(cyl(1.3,2.4,blk,20),at(cyl(.9,.2,glowC,20),0,-1.25,0)),[0,-5.2,0],[0,-8,0]]]);
+const sAnt=add(C4,'Antenna dish','সিগন্যাল পাঠায় ও গ্রহণ করে।',[[dishG(),[0,4.2,0],[0,8,0]]]);
+link(C4,sSol,sBat,0xff9a2e);link(C4,sBat,sObc,0xff9a2e);link(C4,sStar,sObc,0x7fe8ff);link(C4,sObc,sWh,0x7fe8ff);link(C4,sObc,sRad,0x7fe8ff);link(C4,sRad,sAnt,0x5dff9a);link(C4,sCam,sObc,0x5dff9a);
+C4.anim.push((t,e)=>{wheels.forEach((w,i)=>w.inner.rotation.y=t*(6+i*2))});
+// ---------- 6. ELECTRIC MOTOR ----------
+const C5=makeChap({tag:'06 · ELECTRIC MOTOR',title:'ইলেকট্রিক মোটর',body:'বৈদ্যুতিক গাড়ির মোটর যেভাবে কাজ করে: তামার কয়েলে কারেন্ট, চুম্বকের টান, ঘূর্ণন।',d:50,ty:0});
+const steel=M('#9aa4b2',{metalness:.85,roughness:.35});
+const ringG=(ro,ri,len,m)=>{const s=new T.Shape();s.absarc(0,0,ro,0,Math.PI*2,false);const h=new T.Path();h.absarc(0,0,ri,0,Math.PI*2,true);s.holes.push(h);const geo=new T.ExtrudeGeometry(s,{depth:len,bevelEnabled:false,curveSegments:36});geo.translate(0,0,-len/2);const me=new T.Mesh(geo,m);me.rotation.y=Math.PI/2;return me};
+const windG=()=>{const g=new T.Group();for(let i=0;i<12;i++){const a=i/12*Math.PI*2;g.add(at(box(4.4,.9,1.2,copper),0,Math.cos(a)*3.4,Math.sin(a)*3.4,0,0,a))}return g};
+const rotG2=()=>{const inner=grp(ax(cyl(2.4,4.4,steel,32)));for(let i=0;i<8;i++){const a=i/8*Math.PI*2;inner.add(at(box(4.4,.5,1.6,i%2?M('#2f63d8'):redM),0,Math.cos(a)*2.65,Math.sin(a)*2.65,0,0,a))}return inner};
+const fanG=()=>{const inner=grp(ax(cyl(.9,.6,dark0(),16)));for(let i=0;i<8;i++){const a=i/8*Math.PI*2;inner.add(at(box(.15,1.6,.7,M('#556070')),0,Math.cos(a)*1.6,Math.sin(a)*1.6,0,0,a))}return inner};
+const mRot=rotG2(),mFan=fanG(),mShaft=grp(ax(cyl(.7,15,alu,16)));
+const mHous=add(C5,'Housing','বাইরের খোল (স্বচ্ছ দেখানো)। ভেতরের অংশ ধুলো থেকে বাঁচায় আর তাপ ছড়ায়।',[[grp(ax(cyl(4.8,14,glass,36))),[0,0,0],[0,10,0]]]);
+const mCapR=add(C5,'Rear end cap','পেছনের ঢাকনা। ফ্যান আর সেন্সরকে ঢেকে রাখে।',[[grp(ax(cyl(4.4,.8,blk,36))),[-7.2,0,0],[-11,0,0]]]);
+const mFanT=add(C5,'Cooling fan','ঘুরে বাতাস ছুঁড়ে মোটরকে ঠান্ডা রাখে।',[[mFan,[-6,0,0],[-8.5,0,0]]]);
+const mHall=add(C5,'Hall sensors','রোটরের অবস্থান জানায়, যাতে কন্ট্রোলার ঠিক সময়ে ঠিক কয়েলে কারেন্ট দেয়।',[[grp(ax(cyl(3.6,.3,pcb,36)),...[0,1,2].map(i=>at(box(.5,.5,.5,blk),.3,Math.cos(i*2.1)*3,Math.sin(i*2.1)*3))),[-4.2,0,0],[-5.5,0,0]]]);
+const mSt=add(C5,'Stator core','স্থির অংশ। পাতলা ইস্পাতের পাত সাজিয়ে বানানো, যাতে শক্তির অপচয় কম হয়।',[[ringG(4.1,2.9,4,steel),[0,0,0],[0,0,0]]]);
+const mWin=add(C5,'Copper windings','তামার কয়েল। পর্যায়ক্রমে কারেন্ট দিলে ঘূর্ণায়মান চৌম্বকক্ষেত্র তৈরি হয়।',[[windG(),[0,0,0],[0,0,0]]]);
+const mRt=add(C5,'Rotor + magnets','ঘূর্ণায়মান অংশ, গায়ে স্থায়ী চুম্বক (লাল আর নীল মেরু)। চৌম্বকক্ষেত্রের টানে ঘোরে।',[[mRot,[0,0,0],[0,-8,0]]]);
+const mSh=add(C5,'Shaft','মোটরের ঘূর্ণন বাইরে পৌঁছে দেয়, চাকা বা গিয়ারে।',[[mShaft,[0,0,0],[0,0,7]]]);
+const mBr=add(C5,'Bearings ×2','ঘর্ষণ কমিয়ে শ্যাফটকে মসৃণভাবে ঘোরায়।',[[grp(ax(cyl(1.5,.9,grey,24))),[-4.6,0,0],[-2.5,-6,0]],[grp(ax(cyl(1.5,.9,grey,24))),[4.6,0,0],[2.5,-6,0]]]);
+const mCapF=add(C5,'Front end cap','সামনের ঢাকনা, শ্যাফট বেরোনোর ছিদ্রসহ।',[[grp(ax(cyl(4.4,.8,grey,36))),[7.2,0,0],[11,0,0]]]);
+const mTerm=add(C5,'Terminal box','তিন ফেজের বিদ্যুতের তার জোড়ার জায়গা।',[[grp(box(3,1.6,2.6,blk),at(cyl(.2,2.4,M('#e8c03a'),8),-.8,1.8,0),at(cyl(.2,2.4,M('#3fb86a'),8),0,1.8,0),at(cyl(.2,2.4,M('#3a7be8'),8),.8,1.8,0)),[0,5.3,0],[0,6,0]]]);
+link(C5,mTerm,mWin,0xff9a2e);link(C5,mWin,mRt,0x7fe8ff);link(C5,mRt,mSh,0x5dff9a);link(C5,mHall,mWin,0x5dff9a);
+C5.anim.push((t,e)=>{mRot.rotation.x=t*5;mFan.rotation.x=t*5;mShaft.rotation.x=t*5});
+// ---------- 7. BATTERY PACK ----------
+const C6=makeChap({tag:'07 · BATTERY PACK',title:'ব্যাটারি প্যাক',body:'বৈদ্যুতিক গাড়ি বা ড্রোনের ব্যাটারি প্যাক: অনেক সেল, তাদের জোড়া, ঠান্ডা রাখা আর নিরাপত্তা।',d:58,ty:0});
+const cellM=M('#c4ccd6',{metalness:.8,roughness:.3}),cellsI=[];
+for(let i=0;i<6;i++)for(let j=0;j<4;j++){const x=(i-2.5)*3,z=(j-1.5)*3;cellsI.push([grp(cyl(1.2,6,cellM,20),at(cyl(1.22,.6,blue,20),0,1.8,0),at(cyl(.4,.3,gold,12),0,3.1,0)),[x-4,0,z],[x*.35,0,z*.35]])}
+const bLid=add(C6,'Pack enclosure (lid)','অ্যালুমিনিয়ামের ঢাকনা। সেলগুলোকে ধাক্কা আর পানি থেকে বাঁচায়।',[[grp(box(20,.6,15,M('#3a4350',{metalness:.7}))),[-4,4.4,0],[0,15,0]]]);
+const bBms=add(C6,'BMS board','ব্যাটারির মস্তিষ্ক। প্রতিটা সেলের ভোল্টেজ-তাপমাত্রা দেখে, বেশি চার্জ বা অতিরিক্ত গরম হওয়া ঠেকায়।',[[grp(box(18,.3,5,pcb),at(box(2,.3,2,blk),-4,.3,0),at(box(2,.3,2,blk),2,.3,0),at(box(.4,.2,.4,glowG),7,.3,1.5)),[-4,4,-7],[0,11,-6]]]);
+const bBus=add(C6,'Busbars','তামার পাত, যা সেলগুলোকে সমান্তরালে-শ্রেণিতে জুড়ে বিদ্যুৎ পরিবহন করে।',[[grp(...[-1.5,1.5].map(z=>at(box(17,.2,1.4,copper),0,0,z*3))),[-4,3.4,0],[0,7,0]]]);
+const bCell=add(C6,'Battery cells ×24','বিদ্যুৎ জমিয়ে রাখার মূল একক। একেকটা সেল অল্প ভোল্ট দেয়, অনেকগুলো একসাথে বড় ভোল্টেজ আর ক্ষমতা।',cellsI);
+const bCool=add(C6,'Cooling plate','তরল বা বাতাসের নালা দিয়ে সেলের তাপ বের করে দেয়, যাতে ব্যাটারি গরম না হয়।',[[grp(box(20,.8,15,M('#3a7be8',{metalness:.5})),...[-5,-2,1,4].map(z=>at(ax(cyl(.3,19,M('#7fe8ff'),10)),0,.5,z))),[-4,-3.8,0],[0,-7,0]]]);
+const bFuse=add(C6,'Contactor + fuse','বিপদে বা ভুল হলে মুহূর্তে বিদ্যুৎ সংযোগ কেটে দেয়।',[[grp(box(3.6,2.4,3,blk),at(box(1.2,.8,1.6,redM),0,1.5,0)),[9,1,4],[9,0,4]]]);
+const bCon=add(C6,'High-voltage connector','প্যাকের বিদ্যুৎ বাইরে মোটর বা চার্জারে পৌঁছানোর কমলা সংযোগ।',[[grp(box(2.4,2,2.4,M('#f29a1f'))),[9,1,-3],[10,0,-4]]]);
+const bDet=add(C6,'Single cell cutaway','একটা সেলের ভেতর: পাতলা অ্যানোড, সেপারেটর আর ক্যাথোড স্তর প্যাঁচানো থাকে।',[[grp(cyl(2,6.5,glass,28),cyl(1.6,6,M('#2b2f36'),24),cyl(1.3,6.1,whiteM,24),cyl(1,6.2,M('#c4ccd6',{metalness:.8}),24),at(cyl(.5,.4,gold,12),0,3.4,0)),[15,0,0],[5,2,0]]]);
+link(C6,bCell,bBus,0xff9a2e);link(C6,bBus,bFuse,0xff9a2e);link(C6,bFuse,bCon,0xff9a2e);link(C6,bBms,bCell,0x7fe8ff);link(C6,bBms,bFuse,0x5dff9a);
+// links
+const LK=[];CH.forEach((ch,ci)=>ch.links.forEach(l=>{const n=Math.max(l.a.insts.length,l.b.insts.length);for(let i=0;i<n;i++){const ln=new T.Line(new T.BufferGeometry().setFromPoints([v(0,0,0),v(0,0,0)]),new T.LineBasicMaterial({color:l.col,transparent:true,opacity:.7}));ln.frustumCulled=false;ch.group.add(ln);const ps=[0,1,2].map(()=>{const s=sph(.28,new T.MeshBasicMaterial({color:l.col}),8);ch.group.add(s);return s});LK.push({ch,ln,A:l.a.insts[i%l.a.insts.length].obj,B:l.b.insts[i%l.b.insts.length].obj,ps,ph:i*.17})}}));
+
+const ORD=[['Frame + arms','Landing gear','LiPo battery','ESC ×4','Brushless motors ×4','Flight controller','Receiver','Top plate','GPS module','Camera + gimbal','Propellers ×4'],
+['Bottom shell','Transmitter battery','Main board (MCU)','RF module (2.4 GHz)','Stick gimbals ×2','Screen','Antenna','Top shell','Receiver on drone','Ground station'],
+['Cabinet','Power supply','Motion controller','Servo drives','Teach pendant','Output flange','Harmonic gearbox','Stator (coils)','Rotor (magnets)','Brake','Encoder','Driver board','Rear cap','Housing','6-axis robot arm'],
+['Bottom copper layer','FR4 core','Top layer + traces','Voltage regulator','Microcontroller (MCU)','IMU (gyro + accelerometer)','Barometer','Crystal oscillator','Capacitors','JST connectors','USB-C port','Motor header pins','microSD slot','Status LEDs'],
+['Structure','Battery','Onboard computer','Reaction wheels ×3','Transceiver','Star tracker','Payload camera','Solar panels ×2','Antenna dish'],
+['Stator core','Copper windings','Bearings ×2','Rotor + magnets','Shaft','Hall sensors','Cooling fan','Front end cap','Rear end cap','Terminal box','Housing'],
+['Cooling plate','Battery cells ×24','Busbars','BMS board','Contactor + fuse','High-voltage connector','Pack enclosure (lid)','Single cell cutaway']];
+const HOW={'Frame + arms':'আগে কার্বন ফ্রেম বসানো হয়। এর ওপরেই সব অংশ স্ক্রু দিয়ে আটকায়।','Landing gear':'ফ্রেমের নিচে চারটা পা স্ক্রু দিয়ে লাগানো হয়।','LiPo battery':'ব্যাটারি ফ্রেমের নিচে মাঝখানে বসে, ভেলক্রো স্ট্র্যাপে বাঁধা থাকে।','ESC ×4':'প্রতিটা বাহুর গোড়ায় একটা করে ESC সোল্ডার করে বা স্ক্রুতে আটকানো হয়।','Brushless motors ×4':'বাহুর মাথায় মোটর চারটা স্ক্রুতে বসে। তিন তার ESC-র সাথে জোড়া হয়।','Flight controller':'নরম রাবার স্ট্যান্ডঅফের ওপর বসে, যাতে ঝাঁকুনি সেন্সরে না যায়।','Receiver':'ফ্লাইট কন্ট্রোলারের ওপরে বসে, তার দিয়ে যুক্ত হয়।','Top plate':'চারটা স্ট্যান্ডঅফ দিয়ে ওপরের প্লেট আটকে ভেতরের সব ঢাকা হয়।','GPS module':'ওপরে উঁচু মাস্টে বসে, যেন আকাশ স্পষ্ট দেখতে পায়।','Camera + gimbal':'সামনে রাবার ড্যাম্পারে বসে, কম্পন কমাতে।','Propellers ×4':'সবশেষে প্রপেলার লাগানো হয় (নিরাপত্তার জন্য)। পাশাপাশি দুটো উল্টো দিকের।','Bottom shell':'নিচের খোলে বাকি সব অংশ একে একে বসবে।','Top shell':'সবশেষে ওপরের খোল স্ক্রু দিয়ে আটকে রিমোট বন্ধ করা হয়।','Structure':'অ্যালুমিনিয়াম কাঠামোর ভেতরে সব যন্ত্র স্তরে স্তরে বসে।','Solar panels ×2':'দুই পাশে কব্জার সাথে লাগে, কক্ষপথে গিয়ে মেলে যায়।','Cooling plate':'নিচে কুলিং প্লেট, তার ওপর সেলগুলো সাজানো হয়।','Battery cells ×24':'সেলগুলো সারি করে হোল্ডারে বসানো হয়।','Busbars':'তামার পাত সেলের মাথায় ওয়েল্ড করে সবগুলো জোড়া হয়।','Pack enclosure (lid)':'সবশেষে ঢাকনা বন্ধ করে সিল করা হয়।','Stator core':'আগে ইস্পাতের স্টেটর কোর, তাতে তামার কয়েল পেঁচানো হয়।','Rotor + magnets':'কয়েলের ভেতরে রোটর ঢোকানো হয়, চুম্বক মুখোমুখি রেখে।','Bottom copper layer':'প্রথমে নিচের তামার স্তর, তার ওপর মাঝের কোর, তারপর ওপরের স্তর চাপা হয়।','Microcontroller (MCU)':'চিপগুলো রিফ্লো ওভেনে সোল্ডার করে বসানো হয়।'};
+const DE={"0|Landing gear": "Absorbs the impact on landing and keeps the camera and battery off the ground.", "0|LiPo battery": "Powers the whole drone. It is heavy, so it sits low in the middle for balance.", "0|Camera + gimbal": "The gimbal keeps the camera steady so the picture does not shake when the drone moves.", "0|Frame + arms": "Carbon-fibre frame. Light but very stiff; every other part is mounted on it.", "0|ESC ×4": "Electronic Speed Controllers: take the flight controller's signal and decide how much power each motor gets.", "0|Brushless motors ×4": "Each propeller has its own motor. Spinning some faster than others turns, tilts and lifts the drone.", "0|Propellers ×4": "Push air down to create lift (thrust). Neighbouring pairs spin in opposite directions so the drone does not spin.", "0|Flight controller": "The drone's brain. It reads the sensors and adjusts the motors hundreds of times a second to stay stable.", "0|Receiver": "Catches the radio signal from the remote and passes it to the flight controller.", "0|Top plate": "Covers the boards inside and holds the GPS mast.", "0|GPS module": "Gets its position from satellites so the drone can hold place and return home.", "1|Bottom shell": "The lower case of the remote; holds the board and battery.", "1|Transmitter battery": "Powers the remote.", "1|Main board (MCU)": "Reads the sticks and switches and turns them into digital packets.", "1|RF module (2.4 GHz)": "Turns the packets into radio waves and sends them toward the drone.", "1|Stick gimbals ×2": "Sensors under each stick turn your movement into a voltage, then into a number.", "1|Screen": "Shows battery, link quality and flight mode.", "1|Antenna": "Sends the radio waves out. Good orientation gives a better link.", "1|Top shell": "The upper case of the remote, with the grips.", "1|Receiver on drone": "The receiver inside the drone catches the signal and hands it to the flight controller.", "1|Ground station": "Shows telemetry sent back from the drone: altitude, battery and position.", "2|6-axis robot arm": "Several joints chained together. Each joint has a motor, and the controller drives them all together.", "2|Rear cap": "The back cover of the joint; keeps dust and water out.", "2|Driver board": "Takes commands from the controller and sets how much current goes to the motor.", "2|Encoder": "Measures the exact rotation angle, so the robot always knows where the joint is.", "2|Brake": "Holds the joint still when power is lost so the arm does not fall.", "2|Stator (coils)": "Copper coils. Current through them creates a magnetic field.", "2|Rotor (magnets)": "The rotating part, pulled around by the field at very high speed.", "2|Harmonic gearbox": "Slows the motor's fast rotation and multiplies the torque, for slow but powerful motion.", "2|Output flange": "Where the next part of the arm is bolted on.", "2|Housing": "The outer shell of the joint (shown transparent).", "2|Power supply": "Converts mains power into the DC voltages the robot needs.", "2|Motion controller": "The robot's brain. It plans the path and tells each joint how far to turn.", "2|Servo drives": "One drive per joint; each supplies current to its motor.", "2|Teach pendant": "A handheld screen people use to teach the robot its tasks.", "2|Cabinet": "The metal box that holds all the electronics (shown transparent).", "3|Bottom copper layer": "The lower copper layer, usually used as ground (0 V).", "3|FR4 core": "The fibreglass-and-resin middle layer; insulates and keeps the board stiff.", "3|Top layer + traces": "Thin copper paths (traces) under the green coating that connect the components to each other.", "3|Microcontroller (MCU)": "The processor. Runs the program, reads the sensors, does the maths and produces motor commands.", "3|IMU (gyro + accelerometer)": "Measures rotation and acceleration; this is how the drone knows how far it has tilted.", "3|Barometer": "Measures air pressure to estimate altitude.", "3|Voltage regulator": "Steps the battery voltage down to the 3.3 V the chips need.", "3|Capacitors": "Like tiny batteries; they keep voltage steady and smooth out sudden changes.", "3|Crystal oscillator": "Vibrates at a precise rate; it is the chip's clock.", "3|USB-C port": "Connects to a computer for settings and software updates.", "3|Motor header pins": "Control signals to the four ESCs leave from here.", "3|microSD slot": "Stores flight data (the black-box log).", "3|Status LEDs": "Show whether the board is on, has a GPS fix, and similar states.", "3|JST connectors": "Sockets for the receiver, GPS and camera wires.", "4|Structure": "Aluminium frame. Survives the shaking of launch and holds every instrument.", "4|Solar panels ×2": "Turn sunlight into electricity. They unfold like wings once in orbit.", "4|Battery": "Supplies power when the satellite passes through Earth's shadow.", "4|Onboard computer": "The satellite's computer. Runs every instrument and handles the data.", "4|Reaction wheels ×3": "Spinning wheels. Speeding one up turns the satellite the other way, pointing it with no fuel.", "4|Transceiver": "Radio link with the ground station: receives commands and sends data.", "4|Star tracker": "Looks at the stars to work out which way the satellite is pointing.", "4|Payload camera": "Takes pictures of Earth; the main instrument.", "4|Antenna dish": "Sends and receives the signal.", "5|Housing": "The outer shell (shown transparent). Keeps dust out and sheds heat.", "5|Rear end cap": "The back cover; protects the fan and sensors.", "5|Cooling fan": "Spins to blow air and keep the motor cool.", "5|Hall sensors": "Tell the controller where the rotor is so it energises the right coil at the right time.", "5|Stator core": "The fixed part, built from thin steel sheets stacked together to cut energy losses.", "5|Copper windings": "Copper coils. Feeding them current in sequence makes a rotating magnetic field.", "5|Rotor + magnets": "The rotating part with permanent magnets (red and blue poles), pulled round by the field.", "5|Shaft": "Carries the rotation out to a wheel or gearbox.", "5|Bearings ×2": "Reduce friction so the shaft turns smoothly.", "5|Front end cap": "The front cover, with the opening for the shaft.", "5|Terminal box": "Where the three phase power cables connect.", "6|Pack enclosure (lid)": "Aluminium lid. Protects the cells from impact and water.", "6|BMS board": "The battery's brain. Watches each cell's voltage and temperature and stops overcharging and overheating.", "6|Busbars": "Copper strips that join the cells in parallel and series to carry current.", "6|Battery cells ×24": "The basic unit that stores energy. One cell gives a few volts; many together give high voltage and capacity.", "6|Cooling plate": "Channels carry heat away from the cells so the pack does not overheat.", "6|Contactor + fuse": "Cuts the connection instantly in a fault.", "6|High-voltage connector": "The orange connector that carries pack power out to the motor or charger.", "6|Single cell cutaway": "Inside one cell: thin anode, separator and cathode layers wound together."},HE={"Frame + arms": "The carbon frame goes on first. Everything else is screwed onto it.", "Landing gear": "Four legs are screwed under the frame.", "LiPo battery": "The battery sits under the frame in the middle, held by a velcro strap.", "ESC ×4": "One ESC is soldered or screwed at the root of each arm.", "Brushless motors ×4": "Each motor sits on an arm with four screws; its three wires go to the ESC.", "Flight controller": "It sits on soft rubber standoffs so vibration does not reach the sensors.", "Receiver": "Goes on top of the flight controller and is wired to it.", "Top plate": "Four standoffs hold the top plate, covering everything inside.", "GPS module": "Mounted high on a mast so it has a clear view of the sky.", "Camera + gimbal": "Mounted at the front on rubber dampers to reduce vibration.", "Propellers ×4": "Propellers go on last, for safety. Diagonal pairs spin the same way.", "Bottom shell": "Everything else is placed into the lower shell one by one.", "Top shell": "Finally the upper shell is screwed on to close the remote.", "Structure": "All the instruments are placed inside the aluminium frame, layer by layer.", "Solar panels ×2": "Hinged on both sides; they unfold once in orbit.", "Cooling plate": "The cooling plate goes at the bottom, with the cells arranged on it.", "Battery cells ×24": "The cells are placed in rows in their holders.", "Busbars": "Copper strips are welded to the cell tops to join them all.", "Pack enclosure (lid)": "Finally the lid is closed and sealed.", "Stator core": "First the steel stator core, then the copper coils are wound on it.", "Rotor + magnets": "The rotor goes inside the coils, with the magnets facing them.", "Bottom copper layer": "The bottom copper layer first, then the core, then the top layer is pressed on.", "Microcontroller (MCU)": "Chips are soldered on in a reflow oven."},BE=[{"title": "How a drone is built", "body": "The drone starts fully assembled. Scroll to open it up, then tap any part to see what it does."}, {"title": "Remote control system", "body": "Stick moves become numbers, the radio sends them to the drone, and telemetry comes back to the ground station."}, {"title": "What is inside a robot", "body": "On the left a working robot arm, in the middle one of its joints opened up, on the right the controller cabinet."}, {"title": "Electronics board", "body": "A flight-controller circuit board: the layers separate first, then each chip and component lifts off."}, {"title": "How a satellite works", "body": "A small satellite opened up: power, computer, attitude control and the radio link to the ground."}, {"title": "Electric motor", "body": "How an EV-style motor works: current in copper coils, magnets pulled, rotation."}, {"title": "Battery pack", "body": "An EV or drone battery pack: many cells, how they connect, cooling and safety."}],TBL={"bn": ["ড্রোন", "রিমোট", "রোবট", "বোর্ড", "স্যাটেলাইট", "মোটর", "ব্যাটারি"], "en": ["Drone", "Remote", "Robot", "Board", "Satellite", "Motor", "Battery"]};
+const EN=()=>window.__LANG==='en';
+const dsc=t=>EN()?(DE[CH.indexOf(t.ch)+'|'+t.name]||t.desc):t.desc;
+const how=t=>EN()?(HE[t.name]||dsc(t)):(HOW[t.name]||t.desc);
+const dflt=()=>EN()?'Tap a part to learn what it does.':'একটা অংশ চাপ দিন, এর কাজ জানতে পারবেন।';
+const chT=c=>EN()?BE[CH.indexOf(c)]:{title:c.title,body:c.body};
+const T2=(b,e)=>EN()?e:b;
+function renderB(i){if(i<0)return;const c=CH[i],x=chT(c);$('b_tag').textContent=c.tag;$('b_tt').textContent=x.title;$('b_bd').textContent=x.body;$('b_ds').textContent=sel?sel.name+': '+dsc(sel):dflt();const pl=$('b_pl');pl.innerHTML='';c.types.forEach((t,k)=>{const b=document.createElement('button');b.textContent=(k+1)+'. '+t.name;b.onclick=()=>pick(t);if(t===sel)b.className='sel';pl.appendChild(b)})}
+function tabsLabels(){[...tabs.children].forEach((b,k)=>b.textContent=TBL[EN()?'en':'bn'][k])}
+function exTxt(){const o=bm?!exT:!!exT;$('b_ex').textContent=EN()?(o?'🔧 Open it up':'🔧 Assemble again'):(o?'🔧 খুলে দেখুন':'🔧 আবার জোড়ুন');$('b_bm').textContent=EN()?(bm?'↩ Intact first, then open':'🛠 See the build steps'):(bm?'↩ আগে ঠিকঠাক, তারপর খুলুন':'🛠 জোড়ার ধাপ দেখুন')}
+let exV=0,exT=0,lastS='',hlAct=null,bm=false;const LV=v(0,0,0),tv=v(0,0,0);
+$('b_ex').onclick=()=>{exT=exT?0:1;exTxt()};$('b_bm').onclick=()=>{bm=!bm;exT=0;lastS='';exTxt()};exTxt();addEventListener('langchange',()=>{renderB(cur);tabsLabels();exTxt();lastS=''});
+function stepUI(ch,ord,act,phase,pp,W0,W1){$('b_sbar').style.width=(phase==0?0:phase==1?Math.min(100,(pp-W0)/(W1-W0)*100):100)+'%';let html,ty=null,n=ord.length;
+if(!bm){if(phase==0)html=T2('<b>সম্পূর্ণ জোড়া অবস্থা</b><br>সবকিছু ঠিকঠাক বসানো। স্ক্রল করুন, খুলে ভেতরটা দেখাব।','<b>Fully assembled</b><br>Everything is in place. Scroll and we will open it up.');else if(phase==1){ty=ord[act];html='<b>'+T2('খোলা হচ্ছে ','Opening ')+(n-act)+'/'+n+'</b> · '+ty.name+'<br>'+dsc(ty)}else html=T2('<b>এবার ঘুরে দেখুন</b><br>একটা অংশ চাপ দিন, এর কাজ জানুন। আলোর ফোঁটাগুলো সিগন্যাল আর বিদ্যুতের পথ।','<b>Now explore</b><br>Tap a part to learn its job. The light dots show signal and power paths.')}
+else{if(phase==0)html=T2('<b>শুরুতে সব অংশ আলাদা</b><br>স্ক্রল করুন, একে একে জোড়া লাগবে।','<b>All parts start separate</b><br>Scroll and they go together one by one.');else if(phase==1){ty=ord[act];html='<b>'+T2('ধাপ ','Step ')+(act+1)+'/'+n+'</b> · '+ty.name+'<br>'+how(ty)}else html=T2('<b>সম্পূর্ণ!</b><br>এবার চালু অবস্থা। আলোর ফোঁটাগুলো সিগন্যাল আর বিদ্যুতের পথ দেখাচ্ছে।','<b>Done!</b><br>Now it is running. The light dots show signal and power paths.')}
+if(html!==lastS){lastS=html;$('b_step').innerHTML=html}
+if(hlAct!==ty){if(hlAct&&hlAct!==sel)setHL(hlAct,false);hlAct=ty;if(ty&&ty!==sel)setHL(ty,true)}}
+const gtex=(()=>{const c=cvs(64,64),g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return CT(c)})();
+CH.forEach(c=>c.group.traverse(o=>{if(!o.isMesh)return;const m=o.material,gp=o.geometry.parameters||{};o.castShadow=!m.transparent;o.receiveShadow=true;const col=m===glowC?0x7fe8ff:m===glowR?0xff3b47:m===glowG?0x5dff9a:0;if(col&&((gp.width&&gp.width<1.2)||(gp.radius&&gp.radius<1))){const sp=new T.Sprite(new T.SpriteMaterial({map:gtex,color:col,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.9}));sp.scale.set(3.2,3.2,1);o.add(sp)}}));
+// highlight
+const hc=new Map();function hl(o){if(!hc.has(o)){const m=o.clone();m.emissive=new T.Color('#ff3b47');m.emissiveIntensity=.85;hc.set(o,m)}return hc.get(o)}
+function setHL(t,on){t.insts.forEach(i=>i.obj.traverse(o=>{if(o.isMesh){if(on){o.userData.o=o.userData.o||o.material;o.material=hl(o.userData.o)}else if(o.userData.o)o.material=o.userData.o}}))}
+// UI
+let cur=-1,sel=null;const card=$('b_card'),labels=$('b_labels');
+CH.forEach((ch,ci)=>{ch.types.forEach((t,i)=>{const d=document.createElement('div');d.className='lb';d.style.display='none';d.innerHTML='<i>'+(i+1)+'</i><span>'+t.name+'</span>';d.onclick=()=>pick(t);labels.appendChild(d);t.lb=d})});
+const tabs=$('b_tabs');['ড্রোন','রিমোট','রোবট','বোর্ড','স্যাটেলাইট','মোটর','ব্যাটারি'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>goT((i+.02)/CH.length);tabs.appendChild(b)});tabsLabels();
+function goT(t){window.__GO('b',t)}
+function pick(t){if(sel)setHL(sel,false);sel=(sel===t)?null:t;if(sel)setHL(sel,true);$('b_ds').textContent=sel?sel.name+': '+dsc(sel):dflt();if(sel&&innerWidth<820)card.classList.remove('min');[...$('b_pl').children].forEach((b,i)=>b.classList.toggle('sel',CH[cur].types[i]===sel));CH[cur].types.forEach(x=>x.lb.classList.toggle('sel',x===sel))}
+function setChap(i){if(i===cur)return;if(hlAct){setHL(hlAct,false);hlAct=null}lastS='';window.__CH&&window.__CH(CH[i].tag,chT(CH[i]).title);if(sel){setHL(sel,false);sel=null}CH.forEach(c=>c.types.forEach(t=>t.lb.style.display='none'));cur=i;card.classList.add('sw');setTimeout(()=>{renderB(i);card.classList.remove('sw')},200);[...tabs.children].forEach((b,k)=>b.classList.toggle('on',k===i))}
+function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;const w=innerWidth>=820;cam.setViewOffset(innerWidth,innerHeight,w?-innerWidth*.13:0,w?0:innerHeight*.12,innerWidth,innerHeight);cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},tmp=v(0,0,0);let u=0,E=0;
+function loop(ms){try{loop0(ms)}catch(e){console.error(e)}requestAnimationFrame(loop)}
+function loop0(ms){if(window.__ACT!=='b')return;const t=ms/1000,m=document.documentElement.scrollHeight-innerHeight,tg=window.__LP('b');u+=(tg-u)*.06;
+const N=CH.length,ci=Math.max(0,Math.min(N-1,Math.floor(u*N))),p=u*N-ci,ch=CH[ci];setChap(ci);
+const sc=Math.max(.001,(ci==0?1:sm(p/.07))*(ci==N-1?1:1-sm((p-.93)/.07)));const W0=.1,W1=bm?.72:.55;
+CH.forEach((c,k)=>c.group.visible=(k===ci));
+ch.group.scale.setScalar(sc);
+const ord=ORD[ci].map(n=>ch.types.find(t=>t.name===n)).filter(Boolean);ch.types.forEach(t=>{if(!ord.includes(t))ord.push(t)});
+const n=ord.length,seg=(W1-W0)/n,phase=p<W0?0:p<W1?1:2;exV+=(exT-exV)*.08;
+ord.forEach((ty,k)=>{let ek;if(bm){ek=1-sm((p-(W0+k*seg))/(seg*1.4));if(p>=W1)ek=Math.max(ek,exV)}else{ek=sm((p-(W0+(n-1-k)*seg))/(seg*1.4));if(p>=W1)ek*=(1-exV)}ty.ek=ek;ty.insts.forEach(i=>i.obj.position.copy(i.home).addScaledVector(i.dir,ek))});
+const ai=Math.min(n-1,Math.floor((p-W0)/seg)),act=phase==1?(bm?ai:n-1-ai):-1,run=bm?sm((p-W1)/.06)*(1-exV):1;stepUI(ch,ord,act,phase,p,W0,W1);
+spinners.forEach(g=>g.rotation.y+=.5*run);ch.anim.forEach(f=>f(t,run));
+LK.forEach(l=>{const on=l.ch===ch&&(bm?run>.5:p>.45&&exV<.5);l.ln.visible=on;l.ps.forEach(s=>s.visible=on);if(!on)return;const a=l.A.position,b=l.B.position,pa=l.ln.geometry.attributes.position;pa.setXYZ(0,a.x,a.y,a.z);pa.setXYZ(1,b.x,b.y,b.z);pa.needsUpdate=true;l.ps.forEach((s,k)=>{const q=(t*.5+k/3+l.ph)%1;s.position.lerpVectors(a,b,q);s.position.y+=Math.sin(q*Math.PI)*1.2})});
+const az=.7+t*.08+p*1.6+(ci%2?-1:0)*.4,el=.3+.12*Math.sin(t*.2),asp=innerWidth/innerHeight,dist=ch.d*(asp<1?1+(1-asp)*1.2:1)*(1.15-.15*sm(p/.2));
+cam.position.set(Math.sin(az)*Math.cos(el)*dist,ch.ty*4+Math.sin(el)*dist,Math.cos(az)*Math.cos(el)*dist);if(phase==1&&ord[act]){ord[act].insts[0].obj.getWorldPosition(tv);tv.multiplyScalar(.45)}else tv.set(0,0,0);LV.lerp(tv,.05);cam.lookAt(LV.x,LV.y+ch.ty*2,LV.z);
+const W=innerWidth,H=innerHeight;ch.types.forEach(ty=>{const o=ty.insts[0].obj;o.getWorldPosition(tmp);tmp.project(cam);const vis=tmp.z<1&&sc>.9&&(ty.ek>.25||(act>=0&&ty===ord[act])||phase==2);ty.lb.style.display=vis?'flex':'none';if(vis){const x=(tmp.x*.5+.5)*W,y=(-tmp.y*.5+.5)*H;ty.lb.style.transform='translate('+(x-10)+'px,'+(y-10)+'px)';ty.lb.style.opacity=1}});
+$('b_hint').style.opacity=u>.01?0:1;R.render(scene,cam)}
+requestAnimationFrame(loop);
+})();</script>
+</body></html>
